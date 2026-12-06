@@ -251,7 +251,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
 .mini{border-radius:10px}
 /* 開いた欄・カードのいちばん下の「たたむ / 閉じる」は、必要だけど目立たせない(小さめのうすい文字だけ) */
 .secx{display:block;width:auto;min-height:2.4rem;margin:10px auto 0;padding:6px 18px;font-size:.8rem;font-weight:600;color:var(--sub);background:none;border:0;border-radius:999px}
-.secx:hover{background:var(--fill)}
+@media (hover:hover){.secx:hover{background:var(--fill)}}
 /* 切り替え(セグメント): グレーの溝に白いつまみ(iPhone風) */
 .seg{background:var(--fill);border:0;border-radius:11px;padding:2px;gap:2px;overflow:visible}
 .seg button{border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:600;transition:background-color .15s,color .15s,box-shadow .15s}
