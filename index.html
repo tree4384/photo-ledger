@@ -216,6 +216,10 @@ a{color:var(--acc)}
 .edw.fit #edImg{width:100%;height:100%;max-height:none}
 #edKbRow .pks{margin-bottom:4px}
 @media (min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+
+/* 開いた欄のいちばん下の「閉じる」(長い欄を閉じるのに上まで戻らなくていいように。4つのアプリで同じ) */
+.secx{display:block;width:100%;margin:14px 0 0;padding:9px 10px;font:inherit;font-size:.88rem;font-weight:700;color:var(--acc);background:var(--bg);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:center}
+.secx:active{opacity:.7}
 </style>
 </head>
 <body>
@@ -1754,6 +1758,14 @@ await loadPhotos();renderAll();if(csOwner())fbInit().catch(()=>{})}
 init();
 if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
 })();
+
+/* ===== 開いた欄のいちばん下にも「閉じる」を付ける(4つのアプリで同じ)。閉じたら、見出しが画面の外なら見える所まで戻す ===== */
+(function(){var SEL="#pjInfo";
+function add(d){var b=d.querySelector(":scope>.secx");if(!b){b=document.createElement("button");b.type="button";b.className="secx";b.textContent="▲ 閉じる";
+b.addEventListener("click",function(){var sm=d.querySelector(":scope>summary");d.open=false;if(!sm)return;var t=sm.getBoundingClientRect().top;if(t<0||t>window.innerHeight-60)window.scrollTo({top:Math.max(0,window.scrollY+t-window.innerHeight*0.25)})})}
+if(d.lastElementChild!==b)d.appendChild(b)}
+document.querySelectorAll(SEL).forEach(add);
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.open&&d.matches&&d.matches(SEL))add(d)},true)})();
 </script>
 </body>
 </html>
