@@ -305,6 +305,32 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
 #blClr{--bi:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%2020H8.5L4%2015.5a2%202%200%200%201%200-2.8L12.7%204a2%202%200%200%201%202.8%200l4.3%204.3a2%202%200%200%201%200%202.8L11%2020M8%2010l6%206%22/%3E%3C/svg%3E")}
 #blFill{--bi:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228.5%22%20r%3D%223.5%22/%3E%3Cpath%20d%3D%22M5%2020a7%207%200%200%201%2014%200%22/%3E%3C/svg%3E")}
 .rfoot .aib>svg{display:block!important}
+
+/* ===== むだな縦の長さを詰める(4つのアプリ共通。2026-12 タイチの希望) ===== */
+.lead{font-size:.78rem;line-height:1.5}
+.top{margin-bottom:10px}
+.card{padding:12px;margin-bottom:10px}
+.rc{padding:10px 12px}
+.sec{margin-top:10px;padding-top:8px}
+.g2,.g3{margin-top:8px;row-gap:8px}
+h2{margin-bottom:6px}
+.note{margin-top:6px}
+.rfoot{margin-top:8px}
+.secx{margin-top:4px}
+.btns{margin-bottom:6px;padding-block:8px calc(8px + env(safe-area-inset-bottom,0px))}
+/* 欄の名前は欄の中に小さく出す(入力欄・選択欄・選ぶボタン)。件名などの表(.pjcard)は今のまま */
+.f:not(.pjcard .f):has(>label+input:not([type=checkbox]):not([type=radio])),.f:not(.pjcard .f):has(>label+select),.f:not(.pjcard .f):has(>label+.itx){position:relative}
+.f:not(.pjcard .f)>label:has(+input:not([type=checkbox]):not([type=radio])),.f:not(.pjcard .f)>label:has(+select),.f:not(.pjcard .f)>label:has(+.itx){position:absolute;top:5px;left:11px;right:26px;margin:0;font-size:.62rem;line-height:1.1;z-index:1;pointer-events:none}
+.f:not(.pjcard .f)>label+input:not([type=checkbox]):not([type=radio]),.f:not(.pjcard .f)>label+select{height:2.9rem!important;padding-top:13px!important}
+.f:not(.pjcard .f)>label+.itx{min-height:2.9rem;padding-top:12px}
+/* 計算書の PDF・Excel・DXF・拡大 は横1列に(マークを上、文字を下) */
+.pvbtns{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.pvbtns .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:3.3rem;padding:6px 2px;font-size:.72rem;line-height:1.2;white-space:nowrap}
+.pvbtns .btn::before{margin-right:0!important;width:1.3em!important;height:1.3em!important}
+/* 写真台帳 */
+label.l{margin:8px 0 3px}
+.dmsec{margin-top:2px}
+.dmsec .sech{min-height:1.95rem}
 </style>
 </head>
 <body>
