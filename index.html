@@ -345,7 +345,7 @@ label.l{margin:8px 0 3px}
 <details id="pjInfo">
 <summary><span>工事情報</span><span class="note" id="pjSum"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
 <label class="l" for="p-name">工事名</label><input type="text" id="p-name" data-p="name" autocomplete="off" placeholder="例: ○○ビル改修電気設備工事">
-<div class="kbset"><div class="btns" style="margin-top:0"><button type="button" class="btn sm" id="kbBtn" aria-pressed="false">工事黒板を付ける</button><button type="button" class="btn sm" id="blBtn">黒板のみを出力</button></div>
+<div class="kbset"><div class="btns" style="margin-top:0"><button type="button" class="btn sm" id="kbBtn" aria-pressed="false">工事黒板</button><button type="button" class="btn sm" id="blBtn">黒板のみ出力</button></div>
 <div id="kbBox" hidden>
 <div class="kbrow"><img id="kbPrev" alt="工事黒板の見本"><div class="kbr"><p class="pks" id="kbSegL">黒板の位置</p>
 <div class="seg kbseg" id="kbSeg" role="group" aria-labelledby="kbSegL"><button type="button" data-v="lt">左上</button><button type="button" data-v="rt">右上</button><button type="button" data-v="lb">左下</button><button type="button" data-v="rb">右下</button></div>
@@ -367,16 +367,16 @@ label.l{margin:8px 0 3px}
 <div><label class="l" for="p-company">施工者</label><input type="text" id="p-company" data-p="company" autocomplete="off" placeholder="会社名"></div>
 </div>
 <div class="opts" id="coList" style="margin-top:8px"></div>
-<div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="coSave" hidden>この施工者を保存</button></div>
+<div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="coSave" hidden>保存</button></div>
 <p class="note">工事名・工事場所・施工者は台帳の上に入ります。保存した施工者は、ほかの工事でもタップするだけで入ります。</p>
-<div class="btns"><button type="button" class="btn sm danger" id="pjDel">この工事をリセット</button></div>
+<div class="btns"><button type="button" class="btn sm danger" id="pjDel">リセット</button></div>
 </details>
 </section>
 
 <div class="tools">
 <div class="seg" id="sortSeg" role="group" aria-label="並べ方"><button type="button" data-s="koshu">工種別</button><button type="button" data-s="basho">場所別</button><button type="button" data-s="date">日付順</button><button type="button" data-s="add">追加順</button></div>
 </div>
-<div class="tools2"><p class="note" id="stats"></p><button type="button" class="lnk" id="ordReset" hidden>元の並びに戻す</button></div>
+<div class="tools2"><p class="note" id="stats"></p><button type="button" class="lnk" id="ordReset" hidden>元の並び</button></div>
 
 <div class="grid" id="grid"></div>
 <div class="gnew" id="gnew" hidden><input id="gnewIn" type="text" autocomplete="off" enterkeyhint="done"><button type="button" class="btn sm" id="gnewBtn">作る</button></div>
@@ -394,10 +394,10 @@ label.l{margin:8px 0 3px}
 <label class="btn pri" id="addBtn">＋ 写真<input type="file" id="fileIn" class="vh" accept="image/*" multiple></label>
 <button type="button" class="btn" id="aiBtn">AI仕分け</button>
 <button type="button" class="btn" id="asBtn">振り分け</button>
-<button type="button" class="btn b2" id="exBtn">写真台帳を作成</button>
+<button type="button" class="btn b2" id="exBtn">台帳作成</button>
 <button type="button" class="btn b2" id="imgBtn">黒板写真のみ保存</button>
 </div>
-<div id="barSel" hidden><p class="msg" id="selMsg"></p><div class="row"><button type="button" class="btn" id="selCancel">やめる</button><button type="button" class="btn pri" id="selApply">反映する</button></div></div>
+<div id="barSel" hidden><p class="msg" id="selMsg"></p><div class="row"><button type="button" class="btn" id="selCancel">やめる</button><button type="button" class="btn pri" id="selApply">反映</button></div></div>
 </nav>
 
 <!-- 工種・場所を選ぶ(下から出る) -->
@@ -407,7 +407,7 @@ label.l{margin:8px 0 3px}
 <div id="pkStdBox"><p class="pks" id="pkMineL"></p><div class="opts" id="pkMine"></div>
 <div class="aikey"><input id="pkNew" type="text" autocomplete="off" enterkeyhint="done"><button type="button" class="btn sm" id="pkAdd">追加</button></div>
 <div id="pkStdW"><p class="pks">よく使う工種</p><div class="opts" id="pkStd"></div></div>
-<div class="btns"><button type="button" class="btn sm" id="pkClear">未入力に戻す</button></div></div>
+<div class="btns"><button type="button" class="btn sm" id="pkClear">クリア</button></div></div>
 <div id="pkKb" hidden><div id="pkCpW"><p class="pks" style="margin-top:0">ほかの写真からコピー(タップで中身が入る)</p><div class="opts cpl" id="pkCp"></div></div><div class="blrows" id="pkKbRows" style="margin-top:10px"></div>
 <p class="note" style="margin-top:6px">空にした行は、項目名に合わせて写真の欄から自動で入ります(入らない項目は空欄)。前に入れた中身からも選べます。</p>
 <div class="btns"><button type="button" class="btn sm pri" id="pkKbOk">決定</button></div></div>
@@ -443,7 +443,7 @@ label.l{margin:8px 0 3px}
 <label class="l" for="f-biko">備考</label><textarea id="f-biko" data-f="biko" rows="2"></textarea></div>
 <label class="l" for="f-board">黒板の文字(AIが読み取ったもの・台帳には出ません)</label><textarea id="f-board" data-f="board" rows="2"></textarea>
 <p class="note">工程を選ぶと、写真区分と種別もそれに合わせて入ります。自分で書き換えた欄は、AIで入れ直しても上書きされません(空にすると、またAIが入れます)。</p>
-<div class="btns"><button type="button" class="btn danger" id="edDel">この写真を削除</button></div>
+<div class="btns"><button type="button" class="btn danger" id="edDel">削除</button></div>
 </div>
 </div>
 <datalist id="dl-koshu"></datalist><datalist id="dl-shu"></datalist><datalist id="dl-basho"></datalist>
@@ -477,7 +477,7 @@ label.l{margin:8px 0 3px}
 <div><label class="l" for="exTo">撮影日(まで)</label><input type="date" id="exTo"></div>
 </div>
 <p class="note" id="exCount"></p></section>
-<button type="button" class="btn pri wide" id="exGo">台帳を作成</button>
+<button type="button" class="btn pri wide" id="exGo">作成</button>
 <div class="prog" id="exProg" hidden><i id="exBar"></i></div>
 <p class="note" id="exMsg" role="status"></p>
 <ul class="files" id="exFiles"></ul>
@@ -486,7 +486,7 @@ label.l{margin:8px 0 3px}
 
 <!-- 黒板のみを出力(①中身 → ②印刷サイズ) -->
 <div class="sheet" id="bl" hidden>
-<div class="sh-h"><button type="button" class="btn sm" id="blBack">‹ 戻る</button><h2 id="blH">黒板のみを出力</h2><span class="sp"></span></div>
+<div class="sh-h"><button type="button" class="btn sm" id="blBack">‹ 戻る</button><h2 id="blH">黒板のみ出力</h2><span class="sp"></span></div>
 <div class="sh-b">
 <div id="blS1">
 <section class="card"><img id="blPrev" class="blprev" alt="黒板の見本">
@@ -508,7 +508,7 @@ label.l{margin:8px 0 3px}
 <button type="button" class="lnk" id="blLRe" style="margin-top:6px">項目名を元に戻す(4行)</button></div>
 <div class="row2"><div><label class="l" for="bl-date" id="bl-dateL">日付</label><input type="date" id="bl-date" data-b="date"></div>
 <div><label class="l" for="bl-company">施工者</label><input type="text" id="bl-company" data-b="company" autocomplete="off"></div></div>
-<div class="btns" style="margin-top:10px"><button type="button" class="btn sm" id="blFill">工事情報から入れる</button><button type="button" class="btn sm" id="blClr">全部空欄にする</button></div>
+<div class="btns" style="margin-top:10px"><button type="button" class="btn sm" id="blFill">工事情報から入れる</button><button type="button" class="btn sm" id="blClr">全部空欄</button></div>
 </section>
 <button type="button" class="btn pri wide" id="blNext">次へ(印刷サイズ) ›</button>
 </div>
@@ -517,7 +517,7 @@ label.l{margin:8px 0 3px}
 <div class="seg" id="blPaper" role="group" aria-label="印刷サイズ"><button type="button" data-v="a3">A3</button><button type="button" data-v="b4">B4</button><button type="button" data-v="a4">A4</button><button type="button" data-v="b5">B5</button><button type="button" data-v="a5">A5</button></div>
 <p class="note" id="blPNote"></p>
 <img id="blPrev2" class="blprev" alt="印刷の見本" style="margin-top:10px"></section>
-<button type="button" class="btn pri wide" id="blGo">PDFを作成</button>
+<button type="button" class="btn pri wide" id="blGo">PDF作成</button>
 <p class="note" id="blMsg" role="status"></p>
 <ul class="files" id="blFiles"></ul>
 </div>
@@ -543,7 +543,7 @@ label.l{margin:8px 0 3px}
 </section>
 <section class="card"><h3>データ</h3>
 <p class="note" style="margin-top:0">ログインしていないときは、写真はこのiPhoneのこのアプリの中だけに保存されます。その場合は機種変更や万一に備えて、ときどきバックアップを書き出して「ファイル」やGoogleドライブに保存してください。</p>
-<div class="btns"><button type="button" class="btn sm" id="bkOut">この工事をバックアップ</button><label class="btn sm">バックアップを読み込む<input type="file" id="bkIn" class="vh" accept=".json,application/json"></label></div>
+<div class="btns"><button type="button" class="btn sm" id="bkOut">バックアップ</button><label class="btn sm">読み込み<input type="file" id="bkIn" class="vh" accept=".json,application/json"></label></div>
 <p class="note" id="bkMsg" role="status"></p>
 <ul class="files" id="bkFiles"></ul>
 <p class="note" id="usage"></p>
@@ -800,7 +800,7 @@ $("coList").addEventListener("click",e=>{const rm=e.target.closest("[data-rm]");
 if(rm){ls("pl-companies",JSON.stringify(coAll().filter(v=>v!==rm.dataset.rm)));coShow();return}
 const o=e.target.closest(".opt");if(!o)return;PJ.company=o.dataset.v;$("p-company").value=PJ.company;pjSave();pjSumShow();coShow();if(kbPj()){kbShow();renderList()}});
 /* 工事黒板のボタン(工事名の下)。オンにすると位置の選択と見本が出る */
-function kbShow(){const on=kbPj(),b=$("kbBtn");b.setAttribute("aria-pressed",String(on));b.textContent=on?"✓ 工事黒板を付けています":"工事黒板を付ける";$("kbBox").hidden=!on;if(!on)return;
+function kbShow(){const on=kbPj(),b=$("kbBtn");b.setAttribute("aria-pressed",String(on));b.textContent=on?"✓ 工事黒板あり":"工事黒板";$("kbBox").hidden=!on;if(!on)return;
 document.querySelectorAll("#kbSeg button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===kbPjPos())));
 document.querySelectorAll("#kbSize button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===kbPjSize())));
 document.querySelectorAll("#kbCol button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===kbPjCol())));
@@ -1262,7 +1262,7 @@ $("asNew").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.
 $("asGo").addEventListener("click",()=>{if(AS.place===null&&AS.koutei===null)return;if(SW){SW=null;banOff()}SEL={place:AS.place,koutei:AS.koutei,ids:new Set()};
 closeSheet("as");document.documentElement.classList.add("selmode");$("barMain").hidden=true;$("barSel").hidden=false;banOff();renderList()});
 function selShow(){const n=SEL.ids.size;$("selMsg").innerHTML="「"+E(asLabel2(SEL))+"」にする写真を選択中 <span>("+n+"枚)</span>";
-$("selApply").disabled=!n;$("selApply").textContent=n?n+"枚に反映する":"反映する"}
+$("selApply").disabled=!n;$("selApply").textContent=n?n+"枚に反映":"反映"}
 function asLabel2(o){return [o.place,o.koutei].filter(v=>v!==null).join("・")}
 function selEnd(){SEL=null;document.documentElement.classList.remove("selmode");$("barMain").hidden=false;$("barSel").hidden=true;renderList()}
 $("selCancel").addEventListener("click",()=>{selEnd();banOff()});
@@ -1303,7 +1303,7 @@ function exItems(){const f=$("exFrom").value,t=$("exTo").value;
 return sorted().filter(p=>EXK.has(gkey(p))&&(!f||(p.date&&p.date>=f))&&(!t||(p.date&&p.date<=t)))}
 function exRender(){$("fmtImg").hidden=!kbPj();if(FMT==="img"&&!kbPj())FMT=fmtSaved();const im=FMT==="img";
 document.querySelectorAll("#fmtSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===FMT)));
-$("exH").textContent=im?"黒板つきの写真を保存":"台帳を出力";$("exGo").textContent=im?"黒板つきの写真を作成":"台帳を作成";
+$("exH").textContent=im?"黒板つきの写真を保存":"台帳を出力";$("exGo").textContent="作成";
 $("fmtNote").textContent=im?"工事黒板を付けた写真だけを、1枚ずつの画像(JPEG)にします。黒板を「なし」にした写真は入りません。iPhoneでは「共有・保存」→「画像を保存」で写真アプリに入ります。":"A4縦に写真3枚ずつ並べた台帳です。Excelには写真なしの「一覧」シートも付きます。";
 const items0=exItems(),sm=({koshu:"工種別",basho:"場所別",date:"日付順",add:"追加順"})[SORT];let n=items0.length;
 if(im){const k=items0.filter(p=>kbPos(p)).length,off=n-k;n=k;$("exCount").textContent=k?"黒板つきの写真 "+k+"枚"+(off?"(黒板なしの"+off+"枚は入りません)":"")+" ・ 並びは一覧の「"+sm+"」と同じ":"黒板を付けた写真がありません"}
@@ -1390,7 +1390,7 @@ $("blLAdd").addEventListener("click",()=>{const a=blLGet();if(a.length>=6)return
 $("blLRows").addEventListener("click",e=>{const b=e.target.closest("[data-bld]");if(!b)return;const i=+b.dataset.bld,a=blLGet();if(a.length<=1)return;
 const vs=[...Array(a.length).keys()].map(j=>$("bl-v"+j).value);a.splice(i,1);vs.splice(i,1);ls("pl-bll",JSON.stringify(a));blLLoad();vs.forEach((v,j)=>$("bl-v"+j).value=v);blRe()});
 $("blTyp").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;BLY=b.dataset.v;ls("pl-blt",BLY);blRe()});
-function blStep(n){$("blS1").hidden=n!==1;$("blS2").hidden=n!==2;$("blH").textContent=n===2?"印刷サイズ":"黒板のみを出力";$("bl").scrollTop=0;if(n===2)blPShow()}
+function blStep(n){$("blS1").hidden=n!==1;$("blS2").hidden=n!==2;$("blH").textContent=n===2?"印刷サイズ":"黒板のみ出力";$("bl").scrollTop=0;if(n===2)blPShow()}
 function blPShow(){document.querySelectorAll("#blPaper button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===BLPV)));const P=BLP[BLPV];
 $("blPNote").textContent=P[0]+"横("+P[1]+"×"+P[2]+"mm)に、余白5mmで黒板を目いっぱい入れます。黒板の大きさは約"+Math.round(Math.min(P[1]-10,(P[2]-10)/KB_H))+"×"+Math.round(Math.min(P[1]-10,(P[2]-10)/KB_H)*KB_H)+"mmです。";
 const c=document.createElement("canvas");blDraw(c,420/P[1],BLPV);$("blPrev2").style.aspectRatio=P[1]+"/"+P[2];$("blPrev2").src=c.toDataURL("image/png");c.width=c.height=0}
@@ -1424,9 +1424,9 @@ const can=fs=>{try{return !!(navigator.canShare&&navigator.canShare({files:fs}))
 const li=document.createElement("li");li.innerHTML='<div class="fn">黒板つきの写真 '+files.length+'枚<span class="note">'+sizeStr(total)+'</span></div><div class="fb"></div>';const fb=li.querySelector(".fb");
 if(can([files[0]]))for(let i=0;i<files.length;i+=IMG_N){const part=files.slice(i,i+IMG_N),b=document.createElement("button");b.type="button";b.className="btn sm pri";
 b.textContent=files.length<=IMG_N?"まとめて共有・保存":(i+1)+"〜"+(i+part.length)+"枚目を共有・保存";
-b.addEventListener("click",async()=>{try{await navigator.share({files:part})}catch(e){if(e&&e.name!=="AbortError")ban("まとめて共有できませんでした。下の「1枚ずつ保存する」を試してください。",null,6000)}});fb.appendChild(b)}
+b.addEventListener("click",async()=>{try{await navigator.share({files:part})}catch(e){if(e&&e.name!=="AbortError")ban("まとめて共有できませんでした。下の「1枚ずつ保存」を試してください。",null,6000)}});fb.appendChild(b)}
 ul.appendChild(li);
-const li2=document.createElement("li");li2.innerHTML='<details><summary class="fn" style="cursor:pointer">1枚ずつ保存する</summary><ul class="files" style="margin-top:8px"></ul></details>';ul.appendChild(li2);
+const li2=document.createElement("li");li2.innerHTML='<details><summary class="fn" style="cursor:pointer">1枚ずつ保存</summary><ul class="files" style="margin-top:8px"></ul></details>';ul.appendChild(li2);
 const d=li2.querySelector("details");d.addEventListener("toggle",()=>{const u=d.querySelector("ul");if(d.open&&!u.children.length)files.forEach(f=>fileItem(u,f,f.name))});
 if(!can([files[0]]))d.open=true;
 prog("できました。「共有・保存」→「画像を保存」で写真アプリに入ります。",1)}
