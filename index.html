@@ -332,6 +332,154 @@ label.l{margin:8px 0 3px}
 .dmsec{margin-top:2px}
 .dmsec .sech{min-height:1.95rem}
 </style>
+<style id="ds-dash">
+/* ===== ダッシュボード風の見た目と仕組み(2026-12 タイチの希望) =====
+   ライトは「レーベングランヒルズ朝霞台 会計ダッシュボード」のアイボリー、ダークは SolidCraft(CADアプリ)のような濃いスレート。
+   4つのアプリで共通。<style id="ds"> のあとに置く。アクセント色は ds のまま */
+:root{--serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",ui-serif,Georgia,serif;--rad:12px;
+--bg:#faf9f5;--card:#ffffff;--ink:#141413;--sub:#6f6e69;--line:#e6e3da;--head:#f3f1ea;--zb:#f7f6f1;--desk:#efede6;
+--fill:rgba(120,113,96,.10);--inl:#e6e3da;--in:#faf9f5;--thumb:#ffffff;--shade:rgba(0,0,0,.06);--sh1:none;--mat:rgba(250,249,245,.88);
+--ok:#3d7a52;--ng:#b5432f;--wa:#a8660f;--grid:#ebe8df;--refl:#8a877e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13161c;--card:#1b1f27;--ink:#e7eaf0;--sub:#8d95a5;--line:#2a303b;--head:#222732;--zb:#181c24;--desk:#0f1217;
+--fill:rgba(160,175,200,.10);--inl:#2e3542;--in:#151920;--thumb:#2f3644;--shade:rgba(0,0,0,.45);--sh1:none;--mat:rgba(19,22,28,.88);--ok:#5cc489;--ng:#f07a68;--wa:#e8a95a;--grid:#262c37;--refl:#b4bccb}}
+:root[data-theme="dark"]{--bg:#13161c;--card:#1b1f27;--ink:#e7eaf0;--sub:#8d95a5;--line:#2a303b;--head:#222732;--zb:#181c24;--desk:#0f1217;
+--fill:rgba(160,175,200,.10);--inl:#2e3542;--in:#151920;--thumb:#2f3644;--shade:rgba(0,0,0,.45);--sh1:none;--mat:rgba(19,22,28,.88);--ok:#5cc489;--ng:#f07a68;--wa:#e8a95a;--grid:#262c37;--refl:#b4bccb}
+:root[data-theme="light"]{--bg:#faf9f5;--card:#ffffff;--ink:#141413;--sub:#6f6e69;--line:#e6e3da;--head:#f3f1ea;--zb:#f7f6f1;--desk:#efede6;
+--fill:rgba(120,113,96,.10);--inl:#e6e3da;--in:#faf9f5;--thumb:#ffffff;--shade:rgba(0,0,0,.06);--sh1:none;--mat:rgba(250,249,245,.88);--ok:#3d7a52;--ng:#b5432f;--wa:#a8660f;--grid:#ebe8df;--refl:#8a877e}
+body{background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+/* 見出し: アプリ名は明朝(ダッシュボードの題名と同じ)。カードの見出しは小さめのゴシック */
+h1{font-family:var(--serif);font-weight:400;letter-spacing:.03em}
+h2{font-weight:600;font-size:.98rem;letter-spacing:.02em}
+.lead{color:var(--sub)}
+label{font-weight:500;color:var(--sub)}
+/* カード: 影なし・細い線 */
+.card,.rc,.rcc{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);box-shadow:none}
+.rcadd{border-radius:var(--rad)}
+/* 入力欄: 背景と同じ色に細い線。押したらアクセント色のふち */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea{background-color:var(--in);border:1px solid var(--inl);border-radius:9px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):focus,select:focus,textarea:focus{background-color:var(--card)}
+/* ボタン: 塗りはメインのボタンだけ。ほかは細い線の角丸 */
+.btn{border-radius:10px}
+.btn.pri{box-shadow:none;letter-spacing:.08em}
+.btn:not(.pri){background:var(--card);border:1px solid var(--line)}
+.btn:not(.pri):hover{background:var(--head)}
+.mini{border-radius:8px}
+.sbtn{background:var(--card);border:1px solid var(--line);box-shadow:none}
+.seg,.thm{background:var(--fill);border-radius:10px}
+.seg button{border-radius:8px}
+.seg button[aria-pressed="true"],.thm button[aria-pressed="true"]{box-shadow:0 0 0 1px var(--line)}
+/* 下に張り付く操作バー(「計算」のある段)だけ。写真台帳のボタンの段(.btns)はふつうのまま */
+.bar,.btns:has(>#go),.btns:has(>#hgo){background:var(--mat);border-top:1px solid var(--line)}
+.fmd,.cpks{border-radius:16px 16px 0 0}
+.rmenu{border-radius:10px;box-shadow:0 8px 24px var(--shade)}
+.badge{border-radius:999px;background:transparent!important;border:1px solid currentColor;font-weight:600}
+/* 低圧・高圧などの切り替え: タブをやめてプルダウン(ダッシュボードの「期」の選択と同じ形)。メニューは下に小さく開く */
+.tabs{display:none}
+.vsw{position:relative;display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.dsel{display:inline-flex;align-items:center;gap:8px;min-height:2.5rem;padding:0 12px 0 14px;font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.dsel::after{content:"";width:.5em;height:.5em;margin-left:2px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:translateY(-25%) rotate(45deg);transition:transform .15s}
+.dsel[aria-expanded="true"]::after{transform:translateY(15%) rotate(-135deg)}
+.dsel .dot{width:.55em;height:.55em;border-radius:50%;background:var(--acc)}
+.vsw .vhint{font-size:.74rem;color:var(--sub)}
+.dmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:12rem;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px var(--shade)}
+.dmenu button{display:flex;align-items:center;gap:8px;width:100%;min-height:2.6rem;padding:0 12px;font:inherit;font-size:.92rem;font-weight:600;color:var(--ink);background:none;border:0;border-radius:8px;text-align:left;cursor:pointer}
+.dmenu button[aria-checked="true"]{color:var(--acc);background:var(--fill)}
+.dmenu button[aria-checked="true"]::after{content:"✓";margin-left:auto;font-weight:800}
+/* ===== 計算結果: まとめ・数字カード・一覧(タップで開く)・許容に対する横棒 ===== */
+.rsum{margin:0 0 10px}
+@media (min-width:701px){#rt>.rsum,#hrt>.rsum{padding:10px 12px 0}}
+.rsum .take{margin:0 0 8px;font-size:.84rem;line-height:1.7}
+.rsum .take b{font-variant-numeric:tabular-nums}
+.rsum .take .ng{color:var(--ng)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kpc{min-width:0;padding:7px 10px 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.kpc .k{font-size:.64rem;font-weight:600;letter-spacing:.04em;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpc .v{margin:1px 0 0;font-family:var(--serif);font-size:1.28rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.kpc .v small{font-family:var(--font);font-size:.68rem;color:var(--sub);font-weight:600;margin-left:2px}
+.kpc .n{font-size:.64rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpc.good .v{color:var(--ok)}.kpc.bad .v{color:var(--ng)}
+.rcl{gap:6px!important}
+.rcc{padding:0!important;overflow:hidden}
+.rrow{display:block;width:100%;padding:9px 11px 9px;font:inherit;color:inherit;text-align:left;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rrow .rch{margin-bottom:3px}
+.rrow .rch .t{font-size:.9rem}
+.rrow .rch::after{content:"";flex:none;width:.45em;height:.45em;margin:0 3px 0 2px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.rcc.op .rrow .rch::after{transform:rotate(-135deg) translate(-1px,-1px)}
+.rmeta{display:flex;gap:4px 10px;flex-wrap:wrap;margin:0 0 0 34px;font-size:.76rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.rmeta b{color:var(--ink);font-weight:700}
+.rmeta .ng b{color:var(--ng)}
+.gbar{position:relative;height:8px;margin:7px 0 2px 34px;background:var(--grid);border-radius:4px}
+.gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--ok)}
+.gbar i.ng{background:var(--ng)}
+.gbar i.wa{background:var(--wa)}
+.gbar u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--refl);border-radius:1px}
+.gbl{display:flex;justify-content:space-between;gap:8px;margin:0 0 0 34px;font-size:.66rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.rdx2{display:none;padding:2px 11px 11px;border-top:1px dashed var(--line)}
+.rcc.op .rdx2{display:block}
+.rmeta small{font-size:.66rem;color:var(--sub);font-weight:600;margin-left:2px}
+/* 開いたときは、行に出ている電線・ブレーカー・電圧降下のタイルははぶく(同じことを2回出さない) */
+.rdx2 .rcg{display:none}
+.rdx2 .rcs{margin-top:9px}
+.rdx2 .gbk{margin:8px 0 0}
+.rdx2 .gbk .gbar,.rdx2 .gbk .gbl{margin-left:0}
+/* 幹線の切り替え(タブ): フォルダの耳の形をやめて、高さのそろった1本のバーに(2026-12-10)。今の幹線はアクセント色で塗る */
+.rnav{display:flex;align-items:center;gap:4px;margin:0;padding:5px;background:var(--card);border:1px solid var(--line);border-bottom:1px solid var(--grid);border-radius:12px 12px 0 0}
+.chips{display:flex;align-items:center;gap:4px;padding:0;margin:0;scroll-padding:0 4px}
+.chip,.chips .tadd,.tadd,.nb{height:2.3rem;margin:0;box-shadow:none}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:0 12px 0 6px;border:0;border-radius:9px;background:transparent;color:var(--sub);font-weight:600;font-size:.84rem}
+.chip .cn{width:1.55em;height:1.55em;font-size:.72rem;background:var(--fill);color:var(--ink)}
+.chip[aria-current="true"]{background:var(--acc);color:var(--on-acc);font-weight:700;box-shadow:none}
+.chip[aria-current="true"] .cn{background:rgba(255,255,255,.24);color:var(--on-acc)}
+.chips .tadd,.tadd{display:inline-flex;align-items:center;gap:5px;padding:0 11px 0 9px;border:1px solid var(--line);border-radius:9px;background:none;color:var(--acc);font-weight:700;font-size:.82rem}
+.tadd:hover{background:var(--fill)}
+.nb{width:2.3rem;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:9px;background:var(--zb);color:var(--ink)}
+.nb:disabled{opacity:.3}
+/* タブのバーと幹線のカードを1枚につなげる(間はうすい線)。カードは1枚ずつぴったり(横にずらすと次の幹線) */
+#rows,#hrows{grid-auto-columns:100%;gap:0;padding-bottom:0;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;scrollbar-width:none}
+#rows::-webkit-scrollbar,#hrows::-webkit-scrollbar{display:none}
+#rows>.rc,#hrows>.rc,#rows>.rcadd,#hrows>.rcadd{border:0;border-radius:0;background:none;box-shadow:none}
+#rows>.rcadd,#hrows>.rcadd{margin:10px;border:2px dashed color-mix(in srgb,var(--acc) 35%,transparent);border-radius:10px}
+.rct{background:var(--zb);border:1px solid var(--line);border-radius:9px;padding:6px 10px 8px}
+.rct .k{font-size:.66rem;letter-spacing:.04em;color:var(--sub)}
+.rct .v{font-family:var(--serif);font-weight:400;font-size:1.12rem;letter-spacing:.01em}
+.rct .v small{font-family:var(--font);font-weight:600}
+.rct .rbar{display:none}
+.rcs b,.rcb b{font-weight:700}
+@media (prefers-reduced-motion:no-preference){.gbar i{transition:width .5s cubic-bezier(.2,.8,.2,1)}}
+</style>
+<script id="ds-dash-js">
+/* ===== ダッシュボード風の仕組み(4つのアプリで共通の部品) ===== */
+/* 許容に対する横棒: v=値、lim=許容(縦の線)。良い/悪い/注意で色を変える */
+function gbBar(v,lim,st){if(!(isFinite(v)&&isFinite(lim)&&lim>0))return "";var mx=Math.max(lim*1.25,v*1.04),w=Math.max(1.5,Math.min(100,v/mx*100)),m=lim/mx*100;return '<div class="gbar" aria-hidden="true"><i class="'+(st||"")+'" style="width:'+w.toFixed(1)+'%"></i><u style="left:'+m.toFixed(1)+'%"></u></div>'}
+/* 一覧の行を開いた/閉じた状態を、計算し直しても覚えておく */
+var RCOPEN={};
+function rcIsOpen(k,i,def){var s=RCOPEN[k];return (s&&i in s)?s[i]:def}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".rrow");if(!b)return;var c=b.closest(".rcc");if(!c)return;var on=!c.classList.contains("op");c.classList.toggle("op",on);b.setAttribute("aria-expanded",String(on));var k=c.getAttribute("data-k"),i=c.getAttribute("data-i");if(k!=null){(RCOPEN[k]=RCOPEN[k]||{})[i]=on}});
+/* プルダウン(タブの代わり): sel=ボタン、menu=メニュー、tabs=元のタブのボタン(押すのは元のタブ) */
+function dselInit(selId,menuId,labelId){var b=document.getElementById(selId),m=document.getElementById(menuId),lb=document.getElementById(labelId);if(!b||!m)return;
+var items=[].slice.call(m.querySelectorAll("button[data-t]"));
+function sync(){items.forEach(function(it){var t=document.getElementById(it.getAttribute("data-t"));var on=!!t&&t.getAttribute("aria-selected")==="true";it.setAttribute("aria-checked",String(on));if(on&&lb)lb.textContent=it.getAttribute("data-l")||it.textContent})}
+function close(){m.hidden=true;b.setAttribute("aria-expanded","false")}
+b.addEventListener("click",function(e){e.stopPropagation();var o=m.hidden;m.hidden=!o;b.setAttribute("aria-expanded",String(o));if(o){var c=m.querySelector('[aria-checked="true"]')||items[0];c&&c.focus()}});
+items.forEach(function(it){it.addEventListener("click",function(){var t=document.getElementById(it.getAttribute("data-t"));close();if(t)t.click();sync();b.focus()})});
+document.addEventListener("click",function(e){if(!m.hidden&&!m.contains(e.target)&&e.target!==b)close()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden){close();b.focus()}});
+items.forEach(function(it){var t=document.getElementById(it.getAttribute("data-t"));if(t&&window.MutationObserver)new MutationObserver(sync).observe(t,{attributes:true,attributeFilter:["aria-selected"]})});
+sync()}
+</script>
+<script id="ds-dash-pl">
+/* 写真台帳: 写真の一覧の上の数字カード(写真・AI仕分け・工種) */
+function plKp(PH){var el=document.getElementById("plKp");if(!el)return;if(!PH||!PH.length){el.hidden=true;el.innerHTML="";return}
+var n=PH.length,ok=PH.filter(function(p){return p.ai==="ok"||p.ai==="skip"}).length,ks={},bs={};PH.forEach(function(p){if(p.koshu)ks[p.koshu]=1;if(p.basho)bs[p.basho]=1});
+var nk=Object.keys(ks).length,nb=Object.keys(bs).length;
+el.innerHTML='<div class="kpc"><div class="k">写真</div><div class="v">'+n+'<small>枚</small></div><div class="n">'+(nb?'場所 '+nb+'か所':'場所は未入力')+'</div></div>'+
+'<div class="kpc '+(ok===n?'good':'')+'"><div class="k">仕分けずみ</div><div class="v">'+ok+'<small>/ '+n+'</small></div><div class="n">'+(ok===n?'すべて仕分けずみ':'のこり '+(n-ok)+'枚')+'</div></div>'+
+'<div class="kpc"><div class="k">工種</div><div class="v">'+nk+'<small>工種</small></div><div class="n">'+(nk?'工種別で並べられます':'工種は未入力')+'</div></div>';
+el.hidden=false}
+</script>
+<style id="ds-dash-pl-css">
+#plKp{margin:0 0 10px}
+</style>
 </head>
 <body>
 <main>
@@ -373,6 +521,7 @@ label.l{margin:8px 0 3px}
 </details>
 </section>
 
+<div class="kp" id="plKp" hidden></div>
 <div class="tools">
 <div class="seg" id="sortSeg" role="group" aria-label="並べ方"><button type="button" data-s="koshu">工種別</button><button type="button" data-s="basho">場所別</button><button type="button" data-s="date">日付順</button><button type="button" data-s="add">追加順</button></div>
 </div>
@@ -741,7 +890,7 @@ else a.forEach((p,i)=>{h+=card(p,i)});
 g.innerHTML=h;kbFill();$("empty").hidden=a.length>0;g.classList.toggle("swmode",!!SW);$("ordReset").hidden=!!SEL||!hasOrd();
 $("gnew").hidden=!grp;$("gnewIn").placeholder=gmode()==="basho"?"新しい場所を作る(例: 1階 電気室)":"新しい工種を作る(例: 電灯設備)";
 const ok=PH.filter(p=>p.ai==="ok").length,skp=PH.filter(p=>p.ai==="skip").length,rest=PH.length-ok-skp;
-$("stats").textContent=PH.length?("全"+PH.length+"枚"+(ok?" ・ AI済み "+ok:"")+(skp?" ・ 手入力 "+skp:"")):"";
+plKp(PH);$("stats").textContent=PH.length?("全"+PH.length+"枚"+(ok?" ・ AI済み "+ok:"")+(skp?" ・ 手入力 "+skp:"")):"";
 /* AI仕分けボタンはいつも出しておく。まだ仕分けていない枚数を赤い丸で出す */
 $("aiBtn").disabled=AIBUSY;$("aiBtn").innerHTML=(AIBUSY?"仕分け中":"AI仕分け")+(rest&&!AIBUSY?'<span class="cnt">'+rest+'</span>':"");
 document.querySelectorAll("#sortSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===SORT)));
