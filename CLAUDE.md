@@ -56,3 +56,4 @@
 - 電圧降下アプリ(tree4384/vd-calc)と同じ `<style id="ds-dash">` と `<script id="ds-dash-js">`(gbBar・RCOPEN・dselInit)を、`<style id="ds">` のすぐあとに置いている。4つのアプリで中身をそろえる(直すときは全部に同じ直しを入れる)。ライトは会計ダッシュボードのアイボリー、ダークは SolidCraft のような濃いスレート。
 - 横棒のクラスは .gbar(表の見出しの .gb とぶつからないように)。下に張り付く「計算」の段だけ .btns:has(>#go) ですりガラスにしている。
 - 写真台帳: `<script id="ds-dash-pl">` の plKp(PH) が、並べ方の切り替えの上に数字カード3つ(写真・仕分けずみ・工種)を出す。renderList の中で呼ぶ(PH はモジュールの中なので引数で渡す)。
+- 「＋ ○○を追加」(.iadd / .madd / .rtadd / .cpq / .kmadd)は、文字だけだと分かりにくいので、うすく色のついたボタンにしている(ds-dash。2026-12-10)。
