@@ -171,6 +171,9 @@ padding:calc(env(safe-area-inset-top,0px) + 8px) max(10px,env(safe-area-inset-ri
 .gh .gall{display:none}
 .gdel{color:var(--sub);padding:4px 10px;font-size:15px}
 .gfold{color:var(--ink);white-space:nowrap}
+/* 開く・閉じるは ▲▼ の文字ではなく、ほかの切り替えと同じ開閉マーク(閉じている=下向き、開いている=上向き)(2026-12-13) */
+.gfold::after,#kbLTgT::after{content:"";display:inline-block;width:.42em;height:.42em;margin:0 .1em 0 .45em;border-right:2px solid currentColor;border-bottom:2px solid currentColor;vertical-align:.18em;transform:rotate(45deg);opacity:.8}
+.gfold[aria-expanded="true"]::after,#kbLTg[aria-expanded="true"] #kbLTgT::after{vertical-align:-.02em;transform:rotate(-135deg)}
 .selmode .gadd,.selmode .gdel{display:none}
 .gnew{display:flex;gap:8px;margin:14px 0 4px}
 .gnew input{flex:1;min-width:0}
@@ -446,6 +449,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
 /* 選定条件・比較管種・備考(電圧降下は条件・補正・備考)の切り替えに、開いているか閉じているかのマーク(閉じている=下向き、開いている=上向き)。2026-12-10 */
 .optc b::after{content:"";display:inline-block;width:.42em;height:.42em;margin:0 .1em 0 .5em;border-right:2px solid currentColor;border-bottom:2px solid currentColor;vertical-align:.18em;transform:rotate(45deg);transition:transform .15s;opacity:.8}
 .optc[aria-expanded="true"] b::after{vertical-align:-.02em;transform:rotate(-135deg);opacity:1}
+/* 「たたむ」「閉じる」(.secx)も ▲ の文字をやめて、同じ開閉マーク(上向き)を文字の右に付ける(2026-12-13) */
+.secx::after{content:"";display:inline-block;width:.42em;height:.42em;margin:0 .1em 0 .5em;border-right:2px solid currentColor;border-bottom:2px solid currentColor;vertical-align:-.02em;transform:rotate(-135deg);opacity:.8}
 .rct{background:var(--zb);border:1px solid var(--line);border-radius:9px;padding:6px 10px 8px}
 .rct .k{font-size:.66rem;letter-spacing:.04em;color:var(--sub)}
 .rct .v{font-family:var(--serif);font-weight:400;font-size:1.12rem;letter-spacing:.01em}
@@ -510,7 +515,7 @@ el.hidden=false}
 <div class="seg" id="kbCol" role="group" aria-labelledby="kbColL"><button type="button" data-v="g">緑</button><button type="button" data-v="w">白</button></div>
 <p class="pks" id="kbTypL">黒板の種類</p>
 <div class="seg" id="kbTyp" role="group" aria-labelledby="kbTypL"><button type="button" data-v="a">標準</button><button type="button" data-v="b">カスタマイズ</button></div></div></div>
-<div id="kbLBox" hidden><button type="button" class="khd" id="kbLTg" aria-expanded="false" aria-controls="kbLBody"><b>項目</b><span id="kbLSum"></span><i id="kbLTgT">▼ 開く</i></button>
+<div id="kbLBox" hidden><button type="button" class="khd" id="kbLTg" aria-expanded="false" aria-controls="kbLBody"><b>項目</b><span id="kbLSum"></span><i id="kbLTgT">開く</i></button>
 <div id="kbLBody" hidden><p class="note" style="margin-top:4px">この工事の写真ぜんぶに入ります。中身は写真ごとに、写真を開いて入れます(空なら工種・内容・場所・備考などは写真の欄から自動で入ります)。</p>
 <div class="blrows" id="kbLRows"></div>
 <button type="button" class="btn sm" id="kbLAdd" style="margin-top:6px">＋ 行を追加</button>
@@ -866,7 +871,7 @@ function thumbURL(p){let u=THU.get(p.id);if(!u&&p.tb&&p.tb.byteLength){u=URL.cre
 function dropThumb(id){const u=THU.get(id);if(u){URL.revokeObjectURL(u);THU.delete(id)}}
 function gmode(){return SORT==="basho"?"basho":"koshu"}
 function gkey(p,mode){mode=mode||gmode();return mode==="basho"?((p.basho||"").trim()||"撮影箇所なし"):((p.koshu||"").trim()||"工種未入力")}
-/* まとまり(工種・場所)をたたむ: 見出しの「▲ 閉じる / ▼ 開く」。たたんだものは PJ.fold[koshu|basho]=[見出し…] に覚える */
+/* まとまり(工種・場所)をたたむ: 見出しの「閉じる / 開く」(開閉マーク付き)。たたんだものは PJ.fold[koshu|basho]=[見出し…] に覚える */
 function foldList(){const f=PJ&&PJ.fold&&PJ.fold[gmode()];return Array.isArray(f)?f:[]}
 function foldToggle(k){const a=foldList().slice(),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);if(!PJ.fold||typeof PJ.fold!=="object")PJ.fold={};PJ.fold[gmode()]=a;pjSave();renderList()}
 function renderList(){if(SW&&!PH.some(p=>p.id===SW))SW=null;const a=sorted(),g=$("grid"),grp=SORT==="koshu"||SORT==="basho";let h="";
@@ -890,7 +895,7 @@ if(a.some(p=>gkey(p)===none))keys.push(none);let n=0;const fold=new Set(foldList
 keys.forEach(k=>{const ps=a.filter(p=>gkey(p)===k);
 h+='<div class="gh"><span class="gk">'+E(k)+'</span><span class="note">'+(ps.length?ps.length+'枚':'写真なし')+'</span><span class="ga">'+
 (k!==none?'<button type="button" class="gadd" data-g="'+E(k)+'" aria-label="'+E(k)+'に写真を追加">＋ 写真</button>':'')+
-(ps.length?'<button type="button" class="gall" data-g="'+E(k)+'">全部選ぶ</button><button type="button" class="gfold" data-g="'+E(k)+'" aria-expanded="'+!fold.has(k)+'">'+(fold.has(k)?"▼ 開く":"▲ 閉じる")+'</button>':'<button type="button" class="gdel" data-g="'+E(k)+'" aria-label="'+E(k)+'を消す">×</button>')+'</span></div>';
+(ps.length?'<button type="button" class="gall" data-g="'+E(k)+'">全部選ぶ</button><button type="button" class="gfold" data-g="'+E(k)+'" aria-expanded="'+!fold.has(k)+'">'+(fold.has(k)?"開く":"閉じる")+'</button>':'<button type="button" class="gdel" data-g="'+E(k)+'" aria-label="'+E(k)+'を消す">×</button>')+'</span></div>';
 /* たたんだまとまりは写真を出さない(No.は飛ばさずに数える) */
 if(fold.has(k))n+=ps.length;else ps.forEach(p=>{h+=card(p,n++)})})}
 else a.forEach((p,i)=>{h+=card(p,i)});
@@ -974,9 +979,9 @@ function kbLRender(){const L=kbLabels(),box=$("kbLRows");
 if(box.querySelectorAll(":scope>.lrow").length!==L.length)box.innerHTML=L.map((l,i)=>'<div class="lrow"><input type="text" id="kbL'+i+'" data-kl="'+i+'" autocomplete="off" aria-label="'+(i+1)+'行目の項目名"><button type="button" class="rm" data-kld="'+i+'" aria-label="'+(i+1)+'行目を削除">×</button></div>').join("");
 L.forEach((l,i)=>{const el=$("kbL"+i);if(document.activeElement!==el)el.value=l});
 box.querySelectorAll("[data-kld]").forEach(b=>b.disabled=L.length<=KBN_MIN);$("kbLAdd").hidden=L.length>=KBN_MAX;
-const op=ls("pl-klo")==="1";$("kbLBody").hidden=!op;$("kbLTg").setAttribute("aria-expanded",String(op));$("kbLTgT").textContent=op?"▲ 閉じる":"▼ 開く";
+const op=ls("pl-klo")==="1";$("kbLBody").hidden=!op;$("kbLTg").setAttribute("aria-expanded",String(op));$("kbLTgT").textContent=op?"閉じる":"開く";
 $("kbLSum").textContent=L.length+"行 ・ "+L.map(l=>l.trim()||"(空)").join("・")}
-/* 項目の欄は「▼ 開く / ▲ 閉じる」でたためる(はじめは閉じる。localStorage pl-klo) */
+/* 項目の欄は「開く / 閉じる」(開閉マーク付き)でたためる(はじめは閉じる。localStorage pl-klo) */
 $("kbLTg").addEventListener("click",()=>{ls("pl-klo",ls("pl-klo")==="1"?"0":"1");kbLRender()});
 const kbLUpd=()=>{pjSave();kbShow();renderList();if(ED)edKbShow()};
 $("kbLBox").addEventListener("input",e=>{if(e.target.dataset.kl===undefined||!kbPj())return;PJ.kb.labels=kbLabels().map((l,i)=>$("kbL"+i)?$("kbL"+i).value:l);pjSave();clearTimeout(kbLT);kbLT=setTimeout(()=>{kbShow();renderList()},500)});
@@ -2028,7 +2033,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventLis
 
 /* ===== 開いた欄のいちばん下にも「閉じる」を付ける(4つのアプリで同じ)。閉じたら、見出しが画面の外なら見える所まで戻す ===== */
 (function(){var SEL="#pjInfo";
-function add(d){var b=d.querySelector(":scope>.secx");if(!b){b=document.createElement("button");b.type="button";b.className="secx";b.textContent="▲ 閉じる";
+function add(d){var b=d.querySelector(":scope>.secx");if(!b){b=document.createElement("button");b.type="button";b.className="secx";b.textContent="閉じる";
 b.addEventListener("click",function(){var sm=d.querySelector(":scope>summary");d.open=false;if(!sm)return;var t=sm.getBoundingClientRect().top;if(t<0||t>window.innerHeight-60)window.scrollTo({top:Math.max(0,window.scrollY+t-window.innerHeight*0.25)})})}
 if(d.lastElementChild!==b)d.appendChild(b)}
 document.querySelectorAll(SEL).forEach(add);
