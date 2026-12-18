@@ -167,6 +167,8 @@ padding:calc(env(safe-area-inset-top,0px) + 8px) max(10px,env(safe-area-inset-ri
 .gh{align-items:center!important}
 .gh .gk{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gh .ga{margin-left:auto;display:flex;gap:6px;flex:none}
+/* まとまりの枚数(「12枚」)は長い工種・場所の名前でも2行に折れないように(2026-12-18) */
+.gh .note{white-space:nowrap;flex:none}
 .gadd,.gdel,.gfold,.gh .gall{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--acc);font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:4px 10px;cursor:pointer;min-height:32px}
 .gh .gall{display:none}
 .gdel{color:var(--sub);padding:4px 10px;font-size:15px}
@@ -223,6 +225,15 @@ a{color:var(--acc)}
 /* 開いた欄のいちばん下の「閉じる」(長い欄を閉じるのに上まで戻らなくていいように。4つのアプリで同じ) */
 .secx{display:block;width:100%;margin:14px 0 0;padding:9px 10px;font:inherit;font-size:.88rem;font-weight:700;color:var(--acc);background:var(--bg);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-align:center}
 .secx:active{opacity:.7}
+/* 写真台帳だけの見た目(前はデザイン層 ds の中にあった。ds を4つのアプリでそろえるため、ここへ移した。2026-12-18) */
+.bar .btn:not(.pri){background:var(--fill);border-color:transparent}
+.btn:not(.pri):not(.danger){border-color:var(--line)}
+.ib{border-color:transparent;background:var(--card);box-shadow:var(--sh1)}
+.sheet{background:var(--bg)}
+.pick{border-radius:10px}
+/* 狭い画面で切り替えの文字が2行に折れないように(台帳の形式・黒板の種類。2026-12-18) */
+#fmtSeg button,#kbTyp button,#blTyp button{white-space:nowrap;padding-inline:2px}
+@media (max-width:359px){#fmtSeg button,#kbTyp button{font-size:13px}}
 </style>
 <style id="ds">
 /* デザイン層(4つのアプリで共通。work/ds.py で作る。色の違いはアクセント色だけ。ここより上の見た目を上書きする) */
@@ -271,13 +282,38 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
 .tabs button[aria-selected="true"]{font-weight:800}
 .chip{border-radius:11px 11px 0 0}
 @media (prefers-reduced-motion:reduce){.btn,.seg button,input,select,textarea{transition:none}.btn:active:not(:disabled),.mini:active:not(:disabled){transform:none}}
-.bar .btn:not(.pri){background:var(--fill);border-color:transparent}
-.btn:not(.pri):not(.danger){border-color:var(--line)}
-.ib{border-color:transparent;background:var(--card);box-shadow:var(--sh1)}
-.sheet{background:var(--bg)}
-.pick{border-radius:10px}
+.btns:has(>#go),.btns:has(>#hgo){background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-radius:18px 18px 0 0}
+.btns::before{display:none}
+.btn:not(.pri){background:var(--brb);border-color:transparent}
+.btn:not(.pri):hover{background:var(--brz)}
+/* カードの「…」はやめて、同じ場所に「複製」「削除」を上下に小さく並べる(削除は2回押し) */
+.rh .rmb{display:none!important}
+.rh .rmw .rmenu,.rh .rmw .rmenu[hidden]{position:static;display:flex!important;flex-direction:column;gap:3px;min-width:0;padding:0;border:0;box-shadow:none;background:none}
+.rh .rmenu button{display:flex;align-items:center;justify-content:center;gap:3px;min-height:1.55rem;padding:2px 7px;font-size:.66rem;font-weight:700;line-height:1.2;border-radius:7px;background:var(--fill);color:var(--sub);white-space:nowrap}
+.rh .rmenu button::before{content:"";flex:none;width:1.05em;height:1.05em;background:currentColor;-webkit-mask:var(--mi) center/contain no-repeat;mask:var(--mi) center/contain no-repeat}
+.rh .rmenu [data-act="dup"]{--mi:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%2212%22%20height%3D%2212%22%20rx%3D%222.5%22/%3E%3Cpath%20d%3D%22M16%208V6a2%202%200%200%200-2-2H6a2%202%200%200%200-2%202v8a2%202%200%200%200%202%202h2%22/%3E%3C/svg%3E")}
+.rh .rmenu .del{--mi:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4.5%207h15M10%2011v5.5M14%2011v5.5M6%207l1%2012a2%202%200%200%200%202%202h6a2%202%200%200%200%202-2l1-12M9.5%207V4.5h5V7%22/%3E%3C/svg%3E");color:var(--ng)}
+.rh .rmenu .del.arm{background:var(--ng);color:#fff}
+/* 横スワイプで追加するためのカード(いちばん右) */
+.rcadd{scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:12rem;border:2px dashed color-mix(in srgb,var(--acc) 40%,transparent);border-radius:18px;color:var(--acc);text-align:center}
+.rcadd span{font-size:2rem;line-height:1;font-weight:300}
+.rcadd b{font-size:.95rem}
+.rcadd small{font-size:.72rem;color:var(--sub)}
+/* 条件・補正・備考などの開くボタンは、閉じているときは目立たせない(うすい文字と▾だけ)。開いたときは今までどおりタブ */
+.optc:not([aria-expanded="true"]){background:none;border-color:transparent;min-height:2.3rem}
+/* 「たたむ」は条件・補正・備考の行の右端に並べる(むだに縦に長くしない)。中身を開いているときは下に回る */
+.cbody>.opt:has(+ .secx) .optb{margin-right:5.4em}
+.cbody>.opt+.secx{width:5em;min-height:2.3rem;margin:-2.3rem 0 0 auto;padding:4px}
+.cbody>.opt:has(.optp:not([hidden]))+.secx{margin-top:6px}
+.optc:not([aria-expanded="true"]) b{color:var(--sub);font-weight:600}
+/* 条件(歯車)・補正(調整つまみ)・比較管種・備考(えんぴつ)に小さなマーク。色はアクセント色。歯車は Tabler Icons(MIT) */
+.optc b::before{content:"";display:inline-block;width:1.2em;height:1.2em;margin-right:.3em;vertical-align:-.25em;background:var(--acc);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.optc[data-k="cd"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10.325%204.317c.426-1.756%202.924-1.756%203.35%200a1.724%201.724%200%200%200%202.573%201.066c1.543-.94%203.31.826%202.37%202.37a1.724%201.724%200%200%200%201.065%202.572c1.756.426%201.756%202.924%200%203.35a1.724%201.724%200%200%200-1.066%202.573c.94%201.543-.826%203.31-2.37%202.37a1.724%201.724%200%200%200-2.572%201.065c-.426%201.756-2.924%201.756-3.35%200a1.724%201.724%200%200%200-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724%201.724%200%200%200-1.065-2.572c-1.756-.426-1.756-2.924%200-3.35a1.724%201.724%200%200%200%201.066-2.573c-.94-1.543.826-3.31%202.37-2.37%201%20.608%202.296.07%202.572-1.065z%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22/%3E%3C/svg%3E")}
+.optc[data-k="cr"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206h7M15%206h2M3%2014h2M10%2014h7%22/%3E%3Ccircle%20cx%3D%2212.5%22%20cy%3D%226%22%20r%3D%222.2%22/%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%2214%22%20r%3D%222.2%22/%3E%3C/svg%3E")}
+.optc[data-k="pk"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223.5%22%20width%3D%225.6%22%20height%3D%2213%22%20rx%3D%222.8%22/%3E%3Crect%20x%3D%2211.4%22%20y%3D%223.5%22%20width%3D%225.6%22%20height%3D%2213%22%20rx%3D%222.8%22/%3E%3C/svg%3E")}
+.optc[data-k="mm"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2016l.9-3.6L13%204.3a1.8%201.8%200%200%201%202.6%202.6l-8.1%208.1z%22/%3E%3Cpath%20d%3D%22M11.6%205.7l2.7%202.7%22/%3E%3C/svg%3E")}
 
-/* 「計算する」を押したとき、入っていない必須の欄を赤くして「ここを入力してください」を出す(4つのアプリで同じ見た目) */
+/* 「計算」を押したとき、入っていない必須の欄を赤くして「ここを入力してください」を出す(4つのアプリで同じ見た目) */
 .need input,.need select,button.need{border-color:var(--ng)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ng) 16%,transparent)!important}
 .needm{margin:4px 2px 0;font-size:.75rem;font-weight:700;line-height:1.4;color:var(--ng)}
 
@@ -457,6 +493,15 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
 .rct .v small{font-family:var(--font);font-weight:600}
 .rct .rbar{display:none}
 .rcs b,.rcb b{font-weight:700}
+/* オン・オフのボタン(aria-pressed の .btn。写真台帳の「工事黒板」など)は、オンのときアクセント色で塗る(上の .btn:not(.pri) で白に戻らないように。2026-12-18) */
+.btn:not(.pri)[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+/* まとめの数字カード: 数字はカードの幅に合わせて小さくし、入りきらない大きい数字は「…」で切らずに折り返す。iPhone SE の幅では見出しと下の文字も折り返す(2026-12-18) */
+.kpc{container-type:inline-size}
+.kpc .v{font-size:clamp(.88rem,21cqi,1.28rem);white-space:normal;overflow-wrap:anywhere}
+@media (max-width:379px){.kpc{padding:6px 7px 7px}.kpc .k,.kpc .n{white-space:normal;overflow-wrap:anywhere;line-height:1.25}.kpc .v small{margin-left:1px}}
+/* 条件・補正・備考などの切り替えが狭い画面で重ならないように: 400px以下は「たたむ」をマークだけにする(文字は読み上げ用に残す)。iPhone SE(320)は切り替えの絵のマークも省く(2026-12-18) */
+@media (max-width:400px){.optc{padding-inline:4px}.cbody>.opt:has(+ .secx) .optb{margin-right:2.9rem}.cbody>.opt+.secx{width:2.6rem;padding:4px 0;font-size:0}.cbody>.opt+.secx::after{font-size:.85rem;margin:0}}
+@media (max-width:359px){.optc b::before{display:none}}
 @media (prefers-reduced-motion:no-preference){.gbar i{transition:width .5s cubic-bezier(.2,.8,.2,1)}}
 </style>
 <script id="ds-dash-js">
@@ -514,7 +559,7 @@ el.hidden=false}
 <p class="pks" id="kbColL">黒板の色</p>
 <div class="seg" id="kbCol" role="group" aria-labelledby="kbColL"><button type="button" data-v="g">緑</button><button type="button" data-v="w">白</button></div>
 <p class="pks" id="kbTypL">黒板の種類</p>
-<div class="seg" id="kbTyp" role="group" aria-labelledby="kbTypL"><button type="button" data-v="a">標準</button><button type="button" data-v="b">カスタマイズ</button></div></div></div>
+<div class="seg" id="kbTyp" role="group" aria-labelledby="kbTypL"><button type="button" data-v="a">標準</button><button type="button" data-v="b">カスタム</button></div></div></div>
 <div id="kbLBox" hidden><button type="button" class="khd" id="kbLTg" aria-expanded="false" aria-controls="kbLBody"><b>項目</b><span id="kbLSum"></span><i id="kbLTgT">開く</i></button>
 <div id="kbLBody" hidden><p class="note" style="margin-top:4px">この工事の写真ぜんぶに入ります。中身は写真ごとに、写真を開いて入れます(空なら工種・内容・場所・備考などは写真の欄から自動で入ります)。</p>
 <div class="blrows" id="kbLRows"></div>
@@ -628,7 +673,7 @@ el.hidden=false}
 <div class="sh-h"><button type="button" class="btn sm" id="exBack">‹ 戻る</button><h2 id="exH">台帳を出力</h2><span class="sp"></span></div>
 <div class="sh-b">
 <section class="card"><h3>形式</h3>
-<div class="seg" id="fmtSeg" role="group" aria-label="形式"><button type="button" data-v="pdf">PDF</button><button type="button" data-v="xlsx">Excel</button><button type="button" data-v="both">両方</button><button type="button" data-v="img" id="fmtImg" hidden>黒板つき写真</button></div>
+<div class="seg" id="fmtSeg" role="group" aria-label="形式"><button type="button" data-v="pdf">PDF</button><button type="button" data-v="xlsx">Excel</button><button type="button" data-v="both">両方</button><button type="button" data-v="img" id="fmtImg" hidden>黒板写真</button></div>
 <p class="note" id="fmtNote"></p></section>
 <section class="card"><h3>出力する写真</h3>
 <p class="note" style="margin-top:0" id="exKLabel">工種</p>
@@ -652,10 +697,10 @@ el.hidden=false}
 <div id="blS1">
 <section class="card"><img id="blPrev" class="blprev" alt="黒板の見本">
 <p class="pks" id="blTypL">種類</p>
-<div class="seg" id="blTyp" role="group" aria-labelledby="blTypL"><button type="button" data-v="a">標準</button><button type="button" data-v="b">カスタマイズ</button></div>
+<div class="seg" id="blTyp" role="group" aria-labelledby="blTypL"><button type="button" data-v="a">標準</button><button type="button" data-v="b">カスタム</button></div>
 <p class="pks" id="blColL" style="margin-top:10px">色</p>
 <div class="seg" id="blCol" role="group" aria-labelledby="blColL"><button type="button" data-v="w">白(手書き用)</button><button type="button" data-v="g">緑</button></div>
-<p class="note">標準は写真に重ねる工事黒板と同じ枠、カスタマイズは項目の名前と数(1〜6行。はじめは工種・設計寸法・実測寸法・備考の4行)を自由に変えられる枠です。用紙いっぱいに1枚で出します(用紙の大きさは次の画面で選びます)。印刷して撮影のときに持てます。白はペンで書きやすく、インクも少なくてすみます。</p></section>
+<p class="note">標準は写真に重ねる工事黒板と同じ枠、カスタムは項目の名前と数(1〜6行。はじめは工種・設計寸法・実測寸法・備考の4行)を自由に変えられる枠です。用紙いっぱいに1枚で出します(用紙の大きさは次の画面で選びます)。印刷して撮影のときに持てます。白はペンで書きやすく、インクも少なくてすみます。</p></section>
 <section class="card"><h3>書き込む内容</h3>
 <p class="note" style="margin-top:0">入れた欄だけ黒板に印刷されます。空けた欄は手書き用の空欄になります。</p>
 <label class="l" for="bl-name">工事名</label><input type="text" id="bl-name" data-b="name" autocomplete="off">
@@ -730,7 +775,7 @@ function pad(n){return (n<10?"0":"")+n}
 function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function fmtDate(s){return s?String(s).replace(/-/g,"/"):""}
 function today8(){return ymd(new Date()).replace(/-/g,"")}
-function fsafe(s){return String(s||"").replace(/[\\/:*?"<>|\s]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40)}
+function fsafe(s){return String(s||"").replace(/[\\/:*?"<>|\s\u0000-\u001f\u007f]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40)}
 function sizeStr(n){return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
 
 /* ===== 決まった言葉 ===== */
@@ -1447,13 +1492,34 @@ function need(k){const L=LIB[k];if(L.ok())return Promise.resolve();if(LOADING[k]
 LOADING[k]=new Promise((res,rej)=>{const s=document.createElement("script");s.src=L.src;s.crossOrigin="anonymous";
 s.onload=()=>L.ok()?res():rej(new Error("部品を読み込めませんでした"));s.onerror=()=>{delete LOADING[k];s.remove();rej(new Error("出力用の部品を読み込めませんでした。電波のよいところで、もう一度試してください。"))};document.head.appendChild(s)});
 return LOADING[k]}
-function fileItem(ul,blob,name){const u=URL.createObjectURL(blob);URLS.push(u);const li=document.createElement("li");
+/* 保存(2026-12-18。配線器具拾いと同じ考え方): パソコン(pointer:coarse でない)は showSaveFilePicker があれば「名前を付けて保存」(保存場所を選べる。初めの名前は工事名・日付入り)、
+   無ければダウンロード。パソコンでは navigator.share を使わない(Windows の共有画面が出てしまうため)。スマホは今までどおり共有メニュー。
+   戻り値 'ok'(保存)・'sh'(共有)・'dl'(ダウンロード)・'cancel'(キャンセル。何も出さない) */
+/* パソコンかどうかは、ほかの3つのアプリと同じく「指で操作する端末(pointer:coarse)でない」で見る */
+const isPC=()=>!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+const canPick=()=>isPC()&&typeof window.showSaveFilePicker==="function";
+const SAVET={pdf:["PDF","application/pdf"],xlsx:["Excel","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],json:["バックアップ","application/json"],jpg:["JPEG 画像","image/jpeg"]};
+function dlBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function saveBlob(blob,name){
+if(canPick()){const ext=(name.split(".").pop()||"").toLowerCase(),t=SAVET[ext];
+try{const h=await window.showSaveFilePicker(Object.assign({suggestedName:name},t?{types:[{description:t[0],accept:{[t[1]]:["."+ext]}}]}:{})),w=await h.createWritable();await w.write(blob);await w.close();return "ok"}
+catch(e){if(e&&e.name==="AbortError")return "cancel";if(!e||(e.name!=="SecurityError"&&e.name!=="NotAllowedError"&&e.name!=="TypeError"))throw e}}
 const f=new File([blob],name,{type:blob.type||"application/octet-stream"});
-const canShare=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[f]})}catch(e){return false}})());
+if(!isPC()){let ok=false;try{ok=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+if(ok){try{await navigator.share({files:[f],title:name});return "sh"}catch(e){if(e&&e.name==="AbortError")return "cancel";throw e}}}
+dlBlob(blob,name);return "dl"}
+/* できあがったときの案内(パソコンは「保存」/「ダウンロード」、スマホは「共有・保存」。共有でファイルを渡せないスマホは「ダウンロード」) */
+const shareOK=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.pdf",{type:"application/pdf"})]}))}catch(e){return false}};
+const saveHint=()=>isPC()?(canPick()?"「保存」で保存先を選べます。":"「ダウンロード」で保存できます。"):(shareOK()?null:"「ダウンロード」で保存できます。");
+function fileItem(ul,blob,name){const u=URL.createObjectURL(blob);URLS.push(u);const li=document.createElement("li");
+const f=new File([blob],name,{type:blob.type||"application/octet-stream"}),pc=isPC();
+const canShare=!pc&&!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[f]})}catch(e){return false}})());
 li.innerHTML='<div class="fn">'+E(name)+'<span class="note">'+sizeStr(blob.size)+'</span></div><div class="fb">'+
-(canShare?'<button type="button" class="btn sm pri" data-a="share">共有・保存</button>':"")+'<a class="btn sm" href="'+u+'" download="'+E(name)+'">ダウンロード</a></div>';
+(canShare?'<button type="button" class="btn sm pri" data-a="share">共有・保存</button>':"")+(pc&&canPick()?'<button type="button" class="btn sm pri" data-a="save">保存</button>':"")+'<a class="btn sm" href="'+u+'" download="'+E(name)+'">ダウンロード</a></div>';
 const sb=li.querySelector('[data-a="share"]');
 if(sb)sb.addEventListener("click",async()=>{try{await navigator.share({files:[f],title:name})}catch(e){if(e&&e.name!=="AbortError")ban("共有できませんでした。「ダウンロード」を試してください。",null,5000)}});
+const vb=li.querySelector('[data-a="save"]');
+if(vb)vb.addEventListener("click",async()=>{try{const r=await saveBlob(blob,name);if(r==="ok")ban("保存しました: "+name,null,3500)}catch(e){console.error(e);ban("保存できませんでした。「ダウンロード」を試してください。",null,5000)}});
 ul.appendChild(li)}
 function clearFiles(ul){ul.innerHTML=""}
 
@@ -1492,7 +1558,7 @@ const base="施工写真台帳_"+(fsafe(PJ.name)||"工事")+"_"+today8();
 try{if(FMT==="img"){await makeImgs(items,all,exProg);return}
 if(FMT!=="xlsx"){const b=await makePDF(items,(t,r)=>exProg(t,FMT==="both"?r*0.5:r));fileItem($("exFiles"),b,base+".pdf")}
 if(FMT!=="pdf"){const b=await makeXLSX(items,(t,r)=>exProg(t,FMT==="both"?0.5+r*0.5:r));fileItem($("exFiles"),b,base+".xlsx")}
-exProg("できました。「共有・保存」から「ファイルに保存」やLINE・メールに送れます。",1)}
+exProg("できました。"+(saveHint()||"「共有・保存」から「ファイルに保存」やLINE・メールに送れます。"),1)}
 catch(e){console.error(e);$("exMsg").textContent="作成できませんでした: "+(e&&e.message||e);$("exMsg").classList.add("ng")}
 finally{BUSY=false;$("exBack").disabled=false;exRender()}});
 
@@ -1501,7 +1567,7 @@ finally{BUSY=false;$("exBack").disabled=false;exRender()}});
 const BL={w:"白",g:"緑"},BLR=[13,10,10,22.6]; /* A4は手書きしやすいよう内容の行を大きく(写真の黒板は 15.2,11.4,11.4,16.2) */
 let BLC=BL[ls("pl-blc")]?ls("pl-blc"):"w";
 /* 種類: a 標準(写真の黒板と同じ) / b カスタマイズ(工事名・工事場所・撮影日、・工種・設計寸法・実測寸法・備考、施工者)。localStorage pl-blt */
-const BLTY={a:"標準",b:"カスタマイズ"},BLL0=["工種","設計寸法","実測寸法","備考"]; /* カスタマイズのまん中4行の項目名(はじめ)。書き換えたものは localStorage pl-bll */
+const BLTY={a:"標準",b:"カスタム"},BLL0=["工種","設計寸法","実測寸法","備考"]; /* カスタマイズのまん中4行の項目名(はじめ)。書き換えたものは localStorage pl-bll */
 /* 行の数は項目名の数(1〜6)。中身は入れたものを残して作り直す */
 function blLLoad(){let a=null;try{a=JSON.parse(ls("pl-bll")||"null")}catch(e){}if(!Array.isArray(a)||a.length<1||a.length>6)a=BLL0;
 const vs=[...document.querySelectorAll('#blLRows [data-b^="v"]')].map(i=>i.value);
@@ -1565,7 +1631,7 @@ const P=BLP[BLPV],{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:[P[2],P[1
 blDraw(cv,P[1]>300?5:PX,BLPV);doc.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",0,0,P[1],P[2],undefined,"FAST");cv.width=cv.height=0;
 doc.setProperties({title:"工事黒板(空欄)",creator:"施工写真台帳"});
 fileItem($("blFiles"),doc.output("blob"),"工事黒板_"+(fsafe(blF().name)||"空欄")+"_"+BLTY[BLY]+"_"+BL[BLC]+"_"+BLP[BLPV][0]+".pdf");
-$("blMsg").textContent="できました。「共有・保存」から印刷や「ファイルに保存」ができます。印刷は用紙"+BLP[BLPV][0]+"・横、拡大縮小なし(100%)で。"}
+$("blMsg").textContent="できました。"+(saveHint()||"「共有・保存」から印刷や「ファイルに保存」ができます。")+"印刷は用紙"+BLP[BLPV][0]+"・横、拡大縮小なし(100%)で。"}
 catch(e){console.error(e);$("blMsg").textContent="作成できませんでした: "+(e&&e.message||e);$("blMsg").classList.add("ng")}
 finally{BUSY=false;$("blGo").disabled=false}});
 
@@ -1581,16 +1647,21 @@ try{r=await resize(im,1600,0.9,(x,w,h)=>kbOn(x,0,0,w,h,p))}finally{freeImg(im)}
 const no=all.indexOf(p)+1,name=[("00"+no).slice(-3),fsafe(p.koshu),fsafe(p.basho),(p.date||"").replace(/-/g,"")].filter(Boolean).join("_")+".jpg";
 files.push(new File([r.blob],name,{type:"image/jpeg"}));total+=r.blob.size;if(i%3===2)await sleep(0)}
 if(!files.length)throw new Error("写真のデータが見つかりません");
-const can=fs=>{try{return !!(navigator.canShare&&navigator.canShare({files:fs}))}catch(e){return false}};
+const pc=isPC(),can=fs=>{if(pc)return false;try{return !!(navigator.canShare&&navigator.canShare({files:fs}))}catch(e){return false}};
 const li=document.createElement("li");li.innerHTML='<div class="fn">黒板つきの写真 '+files.length+'枚<span class="note">'+sizeStr(total)+'</span></div><div class="fb"></div>';const fb=li.querySelector(".fb");
 if(can([files[0]]))for(let i=0;i<files.length;i+=IMG_N){const part=files.slice(i,i+IMG_N),b=document.createElement("button");b.type="button";b.className="btn sm pri";
 b.textContent=files.length<=IMG_N?"まとめて共有・保存":(i+1)+"〜"+(i+part.length)+"枚目を共有・保存";
 b.addEventListener("click",async()=>{try{await navigator.share({files:part})}catch(e){if(e&&e.name!=="AbortError")ban("まとめて共有できませんでした。下の「1枚ずつ保存」を試してください。",null,6000)}});fb.appendChild(b)}
+/* パソコン: 共有は出さず、フォルダを選べれば「フォルダに保存」(同じ名前のファイルは上書き)。キャンセルなら何も出さない */
+if(pc&&typeof window.showDirectoryPicker==="function"){const b=document.createElement("button");b.type="button";b.className="btn sm pri";b.textContent="フォルダに保存";
+b.addEventListener("click",async()=>{let dir;try{dir=await window.showDirectoryPicker({mode:"readwrite"})}catch(e){if(!e||e.name!=="AbortError")ban("フォルダを開けませんでした。下の「1枚ずつ保存」を試してください。",null,6000);return}
+b.disabled=true;let n=0;try{for(const f of files){const h=await dir.getFileHandle(f.name,{create:true}),w=await h.createWritable();await w.write(f);await w.close();n++}ban(n+"枚を保存しました",null,3500)}
+catch(e){console.error(e);ban("保存できませんでした("+n+"枚まで保存)。下の「1枚ずつ保存」を試してください。",null,6000)}finally{b.disabled=false}});fb.appendChild(b)}
 ul.appendChild(li);
 const li2=document.createElement("li");li2.innerHTML='<details><summary class="fn" style="cursor:pointer">1枚ずつ保存</summary><ul class="files" style="margin-top:8px"></ul></details>';ul.appendChild(li2);
 const d=li2.querySelector("details");d.addEventListener("toggle",()=>{const u=d.querySelector("ul");if(d.open&&!u.children.length)files.forEach(f=>fileItem(u,f,f.name))});
 if(!can([files[0]]))d.open=true;
-prog("できました。「共有・保存」→「画像を保存」で写真アプリに入ります。",1)}
+prog(pc?(typeof window.showDirectoryPicker==="function"?"できました。「フォルダに保存」でまとめて、下の「保存」で1枚ずつ保存できます。":"できました。"+saveHint()):can([files[0]])?"できました。「共有・保存」→「画像を保存」で写真アプリに入ります。":"できました。下の「1枚ずつ保存」の「ダウンロード」で保存できます。",1)}
 
 /* ===== 出力: PDF =====
    A4縦(210×297mm)に3枚。1ページずつキャンバスに描いて画像にし、jsPDFでPDFにまとめる(日本語フォントを埋め込まなくてよい) */
@@ -1804,7 +1875,7 @@ try{const photos=[];for(let i=0;i<PH.length;i++){m.textContent="書き出し中�
 const o={};Object.keys(p).forEach(k=>{if(k!=="thumb"&&k!=="tb")o[k]=p[k]});o.img=img?await blobToDataURL(img):"";photos.push(o)}
 const data={app:"photo-ledger",v:1,at:new Date().toISOString(),project:{name:PJ.name||"",place:PJ.place||"",company:PJ.company||"",places:PJ.places||[],koshus:PJ.koshus||[],kouteis:PJ.kouteis||[],kubuns:PJ.kubuns||[],order:PJ.order||{},kb:PJ.kb||null},photos};
 const b=new Blob([JSON.stringify(data)],{type:"application/json"});
-fileItem($("bkFiles"),b,"写真台帳バックアップ_"+(fsafe(PJ.name)||"工事")+"_"+today8()+".json");m.textContent="できました。「共有・保存」から「ファイルに保存」などで保存してください。"}
+fileItem($("bkFiles"),b,"写真台帳バックアップ_"+(fsafe(PJ.name)||"工事")+"_"+today8()+".json");m.textContent="できました。"+(saveHint()||"「共有・保存」から「ファイルに保存」などで保存してください。")}
 catch(e){m.textContent="書き出せませんでした: "+e.message;m.classList.add("ng")}finally{BUSY=false}});
 $("bkIn").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||BUSY)return;BUSY=true;const m=$("bkMsg");m.classList.remove("ng");
 try{m.textContent="読み込み中…";const o=JSON.parse(await f.text());if(!o||o.app!=="photo-ledger"||!Array.isArray(o.photos))throw new Error("写真台帳のバックアップファイルではないようです");
