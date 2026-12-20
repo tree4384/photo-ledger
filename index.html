@@ -537,6 +537,36 @@ el.hidden=false}
 <style id="ds-dash-pl-css">
 #plKp{margin:0 0 10px}
 </style>
+<style id="ds-swh">
+/* 工事の切り替えのホイール(2026-12-20。上の工事名 #swhB を押すと出る。4つのアプリで同じ .swh…。1行42px・7行分、まん中の帯、ぼかしなし) */
+.swhb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 12px;border-radius:10px;background:var(--fill,var(--in));color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.swhb span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swhb span.no{color:var(--sub);font-weight:600}
+.swhb svg{width:16px;height:16px;flex:none;color:var(--acc)}
+.swhb:focus-visible{outline:2px solid var(--acc);outline-offset:0}
+.swh{position:fixed;inset:0;z-index:45}
+.swhbg{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+.swhp{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;max-height:calc(100dvh - 12px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:18px 18px 0 0;padding:12px max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+@media (min-width:700px){.swhp{bottom:auto;top:50%;transform:translateY(-50%);border-radius:18px}}
+.swhp h3{margin:0 2px 6px;font-size:16px;text-align:center;outline:none}
+.swhw{position:relative;height:294px}
+.swhm{position:absolute;left:0;right:0;top:126px;height:42px;border-radius:11px;background:var(--fill,var(--in));pointer-events:none}
+.swhs{position:relative;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:126px 0;box-sizing:border-box;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none;touch-action:pan-y}
+.swhs::-webkit-scrollbar{display:none}
+.swhw:has(.swhs:focus-visible) .swhm{box-shadow:inset 0 0 0 2px var(--acc)}
+.swhi{height:42px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;font-size:16px;color:var(--sub);white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none}
+.swhi span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.swhi span.sm{font-size:.86em}
+.swhi small{flex:none;font-size:12px;color:var(--sub);font-weight:400}
+.swhi.on{font-weight:800;color:var(--ink)}
+.swhi.on span{color:var(--acc)}
+.swhbt{display:flex;gap:8px;margin-top:10px}
+.swhbt .btn{flex:1 1 0;min-width:0;min-height:46px;font-size:16px}
+.swhf{display:flex;justify-content:center;flex-wrap:wrap;gap:0 14px;margin-top:4px}
+.swhl{all:unset;box-sizing:border-box;padding:8px 4px;font:inherit;font-size:.8rem;font-weight:600;color:var(--sub);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.swhl:focus-visible{outline:2px solid var(--acc);border-radius:8px}
+@media (max-height:480px){.swhw{height:210px}.swhm{top:84px}.swhs{padding:84px 0}}
+</style>
 <style id="ds-yb-css">
 /* 開発者への要望(5つのアプリで同じ中身。ds-yb と組) */
 .yb-foot{display:flex;justify-content:center;margin:18px 0 0;padding:6px 12px 10px;clear:both}
@@ -577,7 +607,8 @@ el.hidden=false}
 </header>
 
 <section class="card pjc">
-<select id="pjSel" aria-label="工事を選ぶ"></select>
+<button type="button" class="swhb" id="swhB" aria-haspopup="dialog" title="工事を選ぶ"><span id="swhN"></span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4-4 4 4M6 12l4 4 4-4"/></svg></button>
+<select id="pjSel" aria-label="工事を選ぶ" hidden></select>
 <details id="pjInfo">
 <summary><span>工事情報</span><span class="note" id="pjSum"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
 <label class="l" for="p-name">工事名</label><input type="text" id="p-name" data-p="name" autocomplete="off" placeholder="例: ○○ビル改修電気設備工事">
@@ -636,6 +667,15 @@ el.hidden=false}
 </div>
 <div id="barSel" hidden><p class="msg" id="selMsg"></p><div class="row"><button type="button" class="btn" id="selCancel">やめる</button><button type="button" class="btn pri" id="selApply">反映</button></div></div>
 </nav>
+
+<!-- 工事を選ぶホイール(上の工事名を押すと出る。4つのアプリで同じ .swh…) -->
+<div class="swh" id="swh" hidden><div class="swhbg" data-swhx></div>
+<div class="swhp" role="dialog" aria-modal="true" aria-labelledby="swhT">
+<h3 id="swhT" tabindex="-1">工事を選ぶ</h3>
+<div class="swhw"><div class="swhm"></div><div class="swhs" id="swhL" tabindex="0" role="listbox" aria-label="工事"></div></div>
+<div class="swhbt"><button type="button" class="btn" data-swhx>キャンセル</button><button type="button" class="btn pri" id="swhOk">決定</button></div>
+<div class="swhf"><button type="button" class="swhl" id="swhNew">＋ 新しい工事</button><button type="button" class="swhl" id="swhInfo">工事情報(名前・リセット)</button></div>
+</div></div>
 
 <!-- 工種・場所を選ぶ(下から出る) -->
 <div class="pkw" id="pk" hidden><div class="pkbg" id="pkBg"></div>
@@ -986,7 +1026,7 @@ if(SEL)selShow()}
 
 function renderPj(){const s=$("pjSel");
 s.innerHTML=PJS.map(p=>'<option value="'+p.id+'">'+E(p.name||"(工事名なし)")+'</option>').join("")+'<option value="__new">＋ 新しい工事を追加</option>';
-s.value=PJ.id;
+s.value=PJ.id;swhName();
 document.querySelectorAll("#pjInfo [data-p]").forEach(el=>{if(document.activeElement!==el)el.value=PJ[el.dataset.p]||""});pjSumShow();kbShow();coShow();
 if(!(PJ.name||"").trim())$("pjInfo").open=true}
 function pjSumShow(){$("pjSum").textContent=[(PJ.name||"").trim()||"工事名なし",(PJ.company||"").trim()].filter(Boolean).join(" ・ ")}
@@ -1020,10 +1060,10 @@ async function switchPj(id){const p=PJS.find(x=>x.id===id);if(!p)return;if(SEL)s
 PJ=p;ls("pl-cur",p.id);await loadPhotos();renderAll()}
 async function addProject(){const p=newProject("");await DB.put("projects",p);PJS.push(p);await switchPj(p.id);return p}
 let pjT=null,kbT=null;
-function pjSave(){clearTimeout(pjT);const p=PJ;pjT=setTimeout(()=>{DB.put("projects",p).catch(e=>ban("保存できませんでした: "+e.message))},400)}
+function pjSave(){clearTimeout(pjT);const p=PJ;pjT=setTimeout(()=>{pjT=null;DB.put("projects",p).catch(e=>ban("保存できませんでした: "+e.message))},400)}
 $("pjSel").addEventListener("change",async e=>{const v=e.target.value;if(v==="__new"){await addProject();$("pjInfo").open=true}else await switchPj(v)});
 document.querySelectorAll("#pjInfo [data-p]").forEach(el=>el.addEventListener("input",()=>{PJ[el.dataset.p]=el.value;pjSave();pjSumShow();
-if(el.dataset.p==="name"){const o=$("pjSel").querySelector('option[value="'+PJ.id+'"]');if(o)o.textContent=PJ.name||"(工事名なし)"}
+if(el.dataset.p==="name"){const o=$("pjSel").querySelector('option[value="'+PJ.id+'"]');if(o)o.textContent=PJ.name||"(工事名なし)";swhName()}
 if(el.dataset.p==="company")coShow();
 /* 工事名・施工者は黒板にも入るので、打ち終わったら黒板を描き直す */
 if(kbPj()&&el.dataset.p!=="place"){clearTimeout(kbT);kbT=setTimeout(()=>{kbShow();renderList()},600)}}));
@@ -2129,7 +2169,76 @@ async function init(){try{PJS=await DB.all("projects")}catch(e){$("bootMsg").tex
 if(!PJS.length){const p=newProject("");await DB.put("projects",p);PJS=[p]}
 PJS.sort((a,b)=>a.created-b.created);const last=ls("pl-cur");PJ=PJS.find(p=>p.id===last)||PJS[PJS.length-1];
 await loadPhotos();renderAll();if(csOwner())fbInit().catch(()=>{})}
-init();
+/* ===== 工事の切り替えのホイール(2026-12-20。4つのアプリで同じ .swh…) =====
+   上の工事名(#swhB)を押すと「工事を選ぶ」。並びは前の選択欄(#pjSel)と同じ PJS の順(作った順)、今の工事をまん中に。
+   「決定」で前の選択欄と同じ switchPj を呼ぶ(空の工事の片付け・pl-cur の記憶・クラウド同期も同じ)。キャンセル・同じ工事なら何もしない。
+   新規作成は「＋ 新しい工事」(前の「＋ 新しい工事を追加」と同じ addProject)、名前・リセットは工事情報(#pjInfo)で */
+const SWIH=42,swhRM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,pjNm=p=>((p&&p.name)||"").trim()||"(工事名なし)";
+function swhName(){const n=$("swhN");if(!n||!PJ)return;const t=(PJ.name||"").trim();n.textContent=t||"(工事名なし)";n.classList.toggle("no",!t)}
+let SWH=null;
+function swhOpen(){if(!PJ)return; /* 写真を選んでいる途中(SEL)でも開ける。決定すると switchPj が選択をやめる(前の選択欄と同じ) */
+const L=$("swhL"),list=PJS.slice();
+L.innerHTML=list.map(p=>'<div class="swhi" role="option" aria-selected="false" data-id="'+E(p.id)+'"><span>'+E(pjNm(p))+'</span>'+(p===PJ?'<small>選択中</small>':'')+'</div>').join("");
+SWH={list,back:document.activeElement,c:null};$("swh").hidden=false;document.documentElement.classList.add("lock");
+/* 長い名前は少し小さく、それでも入らなければ「…」 */
+L.querySelectorAll(".swhi span").forEach(s=>{if(s.scrollWidth>s.clientWidth)s.classList.add("sm")});
+L.scrollTop=Math.max(0,list.indexOf(PJ))*SWIH;swhLook();$("swhT").focus({preventScroll:true})}
+function swhClose(){if(!SWH)return;const b=SWH.back;SWH=null;$("swh").hidden=true;
+if(["ed","ex","st","as","bl"].every(s=>$(s).hidden))document.documentElement.classList.remove("lock");if(b&&b.focus&&b.isConnected)b.focus({preventScroll:true})}
+const swhAt=()=>{const L=$("swhL");return Math.max(0,Math.min(SWH.list.length-1,Math.round(L.scrollTop/SWIH)))};
+function swhLook(){const L=$("swhL"),a=L.children,c=Math.round(L.scrollTop/SWIH);if(!SWH||SWH.c===c)return;
+if(SWH.c!=null&&a[SWH.c]){a[SWH.c].classList.remove("on");a[SWH.c].setAttribute("aria-selected","false")}
+if(a[c]){a[c].classList.add("on");a[c].setAttribute("aria-selected","true")}SWH.c=c}
+function swhSettle(){if(!SWH)return;const L=$("swhL"),j=swhAt();if(Math.abs(L.scrollTop-j*SWIH)>1)L.scrollTo({top:j*SWIH,behavior:swhRM()?"auto":"smooth"})}
+async function swhOk(){if(!SWH)return;const p=SWH.list[swhAt()];swhClose();if(!p||p===PJ||PJS.indexOf(p)<0)return;await switchPj(p.id)}
+{const L=$("swhL");let t=0,raf=0,touch=false;const later=ms=>{clearTimeout(t);t=setTimeout(()=>{if(!touch)swhSettle()},ms)};
+L.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;swhLook()});later(150)},{passive:true});
+L.addEventListener("scrollend",()=>later(0));
+L.addEventListener("touchstart",()=>{touch=true;clearTimeout(t)},{passive:true});
+["touchend","touchcancel"].forEach(e=>L.addEventListener(e,()=>{touch=false;later(150)},{passive:true}));
+L.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();L.scrollBy({top:e.key==="ArrowDown"?SWIH:-SWIH,behavior:swhRM()?"auto":"smooth"})}else if(e.key==="Enter"){e.preventDefault();swhOk()}});
+/* ほかの工事をタップするとそこまで回す。まん中の工事をもう一度タップすると決定 */
+L.addEventListener("click",e=>{const it=e.target.closest(".swhi");if(!it||!SWH)return;const j=[...L.children].indexOf(it),c=Math.round(L.scrollTop/SWIH);
+if(j===c&&Math.abs(L.scrollTop-c*SWIH)<2){swhOk();return}L.scrollTo({top:j*SWIH,behavior:swhRM()?"auto":"smooth"})})}
+$("swhB").addEventListener("click",swhOpen);
+$("swh").addEventListener("click",e=>{if(e.target.closest("[data-swhx]"))swhClose()});
+$("swh").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();swhClose()}});
+$("swhOk").addEventListener("click",swhOk);
+$("swhNew").addEventListener("click",async()=>{swhClose();await addProject();$("pjInfo").open=true;swhShow($("pjInfo"))});
+$("swhInfo").addEventListener("click",()=>{swhClose();$("pjInfo").open=true;swhShow($("pjInfo"))});
+/* 欄が画面の外のときだけ見える位置まで動かす(入力欄へは進まない) */
+function swhShow(el){const r=el.getBoundingClientRect();if(r.top<0||r.top>innerHeight-80)scrollTo({top:Math.max(0,scrollY+r.top-12),behavior:swhRM()?"auto":"smooth"})}
+
+/* ===== ホーム画面のアプリ(standalone)では、外のリンクを同じ窓で開く(持ち主の希望 2026-12-20。お金の流れアプリと同じ) =====
+   iPhone はアプリの上に重なる画面(左上の「完了」で戻る)で開くので、Safari へ移らない。ブラウザで開いたときは今までどおり新しいタブ。
+   戻ったときにアプリが読み直されても、開いていた画面(設定・写真の編集など)・工事情報の開閉・位置に戻す(sessionStorage pl-ret、30分まで)。
+   開く前に、書きかけの写真の欄・工事情報を保存しておく(ふだんは0.4秒後に保存しているもの)。 */
+const SA=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+const RET_SH=["ed","as","ex","bl","st"];
+async function retSave(){const ps=[];DT.forEach((t,id)=>{clearTimeout(t);const p=PH.find(x=>x.id===id);if(p)ps.push(savePhoto(p))});DT.clear();
+if(pjT){clearTimeout(pjT);pjT=null;ps.push(DB.put("projects",PJ).catch(()=>{}))}
+const sh=RET_SH.filter(s=>!$(s).hidden);
+SS.set("pl-ret",JSON.stringify({pj:PJ&&PJ.id,y:scrollY,info:$("pjInfo").open,sh,sy:sh.map(s=>$(s).scrollTop),ed:ED&&ED.id||null}));SS.set("pl-ret-t",String(Date.now()));
+try{await Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,1500))])}catch(e){}}
+document.addEventListener("click",e=>{
+const a=e.target.closest&&e.target.closest('a[target="_blank"]');
+if(!a||!SA()||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey)return;
+let u;try{u=new URL(a.href,location.href)}catch(x){return}
+if(u.protocol!=="https:"||u.origin===location.origin)return;
+e.preventDefault();retSave().then(()=>{location.href=u.href})},true);
+/* 読み直されずに戻ったときは印を消す */
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;setTimeout(()=>{SS.del("pl-ret");SS.del("pl-ret-t")},1500)});
+async function retRestore(){const r=SS.get("pl-ret"),t=+SS.get("pl-ret-t")||0;SS.del("pl-ret");SS.del("pl-ret-t");
+let o=null;try{o=JSON.parse(r||"null")}catch(e){}
+if(!o||Date.now()-t>=1800e3||!PJ||o.pj!==PJ.id)return;
+try{if(o.info)$("pjInfo").open=true;
+const sh=Array.isArray(o.sh)?o.sh:[];
+/* 画面の位置は、シートを開く前に戻す(シートを開くと下の画面は動かせなくなる) */
+scrollTo(0,+o.y||0);
+for(const s of sh){if(s==="ed"){if(o.ed&&PH.some(p=>p.id===o.ed))await openEd(o.ed)}else if(s==="st")openSt();else if(RET_SH.includes(s)&&$(s+"Btn"))$(s+"Btn").click()}
+requestAnimationFrame(()=>{if(!sh.length)scrollTo(0,+o.y||0);sh.forEach((s,i)=>{if(!$(s).hidden)$(s).scrollTop=+(o.sy||[])[i]||0})})}catch(e){console.warn(e)}}
+init().then(retRestore);
 if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
 })();
 
