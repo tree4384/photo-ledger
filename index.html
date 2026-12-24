@@ -346,7 +346,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
 .rfoot .aib>svg{display:block!important}
 
 /* ===== むだな縦の長さを詰める(4つのアプリ共通。2026-12 持ち主の希望) ===== */
-.lead{font-size:.78rem;line-height:1.5}
 .top{margin-bottom:10px}
 .card{padding:12px;margin-bottom:10px}
 .rc{padding:10px 12px}
@@ -375,11 +374,11 @@ label.l{margin:8px 0 3px}
 /* ===== 「銘板と計器」(2026-12-24 持ち主の頼み「本気のデザイン変更」) =====
    4つのアプリ(電圧降下・配管選定・区画貫通選定・施工写真台帳)で中身をそろえる。違うのは ds の --acc / --plate(アプリの色)だけ。
    銘板: 上の帯はアプリの色のべた塗り。題名は盤の銘板と同じ彫刻文字(輪郭の絵 .mei)。
-   計器: 答え(電線・管のサイズ、判定、%)だけを太い数字(--num)で大きく。ほかは静かに。
+   計算結果の書式(2026-12-24 持ち主「書式は揃えて欲しい」): 字体は画面全体で1つ。名前は上・値は下(.kp)。単位は数字と同じ大きさで、間をあけずに後ろへ付ける(27.5A・1.73%・14sq)。
+   値の大きさは 答え(.kp)と それ以外(.kp.s・文の中の太字)の2つだけ。左の端は全部そろえる。
    箱で囲まない: 狭い画面では面を画面の端まで広げ、面と面の間は地の色、面の中は細い線で分ける。
    欄は2種類: 打ち込む欄=白い地に濃い枠、押して選ぶ欄=うすく色のついた地に矢印。 */
-@font-face{font-family:"Keiki";src:url(fonts/num.woff2) format("woff2");font-weight:600;font-display:swap}
-:root{--gnd:var(--bg);/* いちばん下の地の色。カードの中では --bg が入力欄の色に置きかわるので、地の色の帯にはこちらを使う */--num:"Keiki",var(--font);--serif:var(--num);--rad:6px;--gut:16px;
+:root{--gnd:var(--bg);/* いちばん下の地の色。カードの中では --bg が入力欄の色に置きかわるので、地の色の帯にはこちらを使う */--num:var(--font);--serif:var(--font);--rad:6px;--gut:16px;
 --bg:#e7ebee;--card:#ffffff;--ink:#0f171d;--sub:#4b5862;--line:#cdd5da;--head:#eef2f4;--zb:#f5f7f8;--desk:#d6dde1;
 --fill:rgba(70,95,112,.12);--inl:#8795a0;--in:#ffffff;--thumb:#ffffff;--shade:rgba(10,20,28,.16);--sh1:none;--mat:#ffffff;
 --ok:#0f7a43;--ng:#c4281c;--wa:#955300;--on-st:#ffffff;--grid:#dce2e6;--refl:#33414b;--hd:var(--plate)}
@@ -395,44 +394,40 @@ html{background:linear-gradient(var(--hd),var(--hd)) 0 0/100% env(safe-area-inse
 body{background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
 .card,.rc,.fmd,.cpks{--bg:var(--in)}
 /* ----- 銘板(上の帯) ----- */
-.top{position:relative;margin:-20px calc(-1*var(--gut)) 0;padding:12px var(--gut);background:var(--hd);color:#fff}
+/* 1段だけ: 左に題名(小さく)、まん中に現場名、右に画面の色(持ち主「最初開いた時にスクロールせずに計算まで行きたい」「題名とかデカすぎる」) */
+.top{position:relative;display:flex;align-items:center;gap:10px;margin:-20px calc(-1*var(--gut)) 0;padding:10px var(--gut);background:var(--hd);color:#fff}
 /* 題名の帯は、広い画面でも画面の端まで伸ばす(影で塗って、上下は切り取る。横のはみ出しにはならない) */
 @media (min-width:760px){.top{box-shadow:0 0 0 100vmax var(--hd);clip-path:inset(0 -100vmax)}}
 .top::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--hd)}
-.top h1{display:block;margin:0;font-size:0;line-height:0;min-width:0}
-.top .mei{display:block;height:clamp(28.4px,9.53vw,38.6px);width:auto;max-width:100%;fill:#fff;stroke:#fff;stroke-width:16;stroke-linejoin:round}
+.top h1{flex:none;display:block;margin:0;font-size:0;line-height:0}
+.top .mei{display:block;height:clamp(17px,5.5vw,23px);width:auto;fill:#fff;stroke:#fff;stroke-width:26;stroke-linejoin:round}
 .top .appi{display:none}
 .vht{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.top:has(>.topbar){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
 .top .topbar{display:contents}
-.top>h1{grid-area:1/1}
-.top .thm{grid-area:1/2;margin:0;padding:0;border:0;background:none;gap:0}
-.top .thm button{display:flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;padding:0;font-size:0;border-radius:50%;background:none;color:#fff;opacity:.62;box-shadow:none}
+.top .thm{order:3;flex:none;margin:0 -6px 0 -4px;padding:0;border:0;background:none;gap:0}
+.top .thm button{display:flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;padding:0;font-size:0;border-radius:50%;background:none;color:#fff;opacity:.85;box-shadow:none}
 .top .thm button::before{content:"";width:1.2rem;height:1.2rem;background:currentColor;-webkit-mask:var(--ti) center/contain no-repeat;mask:var(--ti) center/contain no-repeat}
-.top .thm button[aria-pressed="true"]{background:rgba(255,255,255,.2);color:#fff;opacity:1;box-shadow:none}
+.top .thm button:active{background:rgba(255,255,255,.2);opacity:1}
 .top .thm button:hover{opacity:1;color:#fff}
-.thm [data-th="auto"]{--ti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M12 3.5a8.5 8.5 0 0 1 0 17z'/%3E%3C/svg%3E")}
-.thm [data-th="light"]{--ti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7'/%3E%3C/svg%3E")}
-.thm [data-th="dark"]{--ti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z'/%3E%3C/svg%3E")}
-/* 現場名: 帯の中の、うすく明るい1本 */
-.top .sbtn{grid-area:2/1/auto/-1;justify-self:stretch;min-height:2.6rem;padding:0 12px;font-size:.98rem;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:6px;box-shadow:none}
-.top .sbtn svg{width:18px;height:18px;color:#fff}
+/* 画面の色: 押すたびにライト ⇄ ダーク。絵は「押すとなる色」(ライトのとき月、ダークのとき太陽) */
+.thm{--ti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z'/%3E%3C/svg%3E")}
+:root[data-theme="dark"] .thm{--ti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .thm{--ti:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7'/%3E%3C/svg%3E")}}
+/* 現場名: 帯の中の、うすく明るい1本。長い名前は「…」 */
+.top .sbtn{order:2;flex:1 1 0;min-width:0;max-width:none;min-height:2.5rem;padding:0 10px;font-size:.92rem;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:6px;box-shadow:none}
+.top .sbtn svg{width:16px;height:16px;color:#fff}
 .top .sbtn>span{flex:1;text-align:left}
 .top .swhg{padding:0;overflow:hidden}
-.top .swhg>button{color:#fff;min-height:2.6rem}
+.top .swhg>button{color:#fff;min-height:2.5rem}
 .top .swhg>.swhn{padding:0 11px 0 12px;border-right:1px solid rgba(255,255,255,.28)}
 .top .swhg>.swhb{flex:1;padding:0 12px 0 11px}
 .top .swhg>.swhb span{flex:1;color:#fff}
 .top .swhg>button:focus-visible{outline-color:#fff;border-radius:6px}
-.top .lead{grid-column:1/-1;margin:0;font-size:.8rem;line-height:1.6;color:rgba(255,255,255,.88)}
-/* 使い方の文は、「計算」を1回押したら出さない(ds-dash-js の dsLead) */
-html.used .top .lead{display:none}
 .top .sbtn:focus-visible,.top button:focus-visible{outline-color:#fff}
 /* ----- 面(カード) ----- */
 .card,.rc,.rcc{background:var(--card);border:0;border-radius:var(--rad);box-shadow:none}
 .card{padding:14px 16px;margin-bottom:8px}
 h2{font-weight:800;font-size:1.08rem;letter-spacing:.01em}
-.lead{color:var(--sub)}
 label{font-weight:600;color:var(--sub)}
 .sec{border-top-color:var(--grid)}
 .sec h3{font-size:.92rem;font-weight:800;letter-spacing:.04em;color:var(--ink)}
@@ -447,11 +442,11 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:.88}
 .f>.itx{width:100%}
 .itx .itl,.nml b{font-weight:800}.nml .ph{opacity:1}
 .ita{border:0;background:none;border-radius:0}
-.ita b{font-family:var(--num);font-size:1.02rem;font-weight:600}
+.ita b{font-size:.92rem;font-weight:700}
 .itx:has(.itw),.it.itc>.itn,.ita{min-height:3.2rem;height:auto}
 .itx:has(.itw){padding-block:6px}
 .itw .its,.itx .its{line-height:1.3}
-.itn{font-family:var(--num);font-size:1.1rem}
+.itn{font-size:1rem}
 .idel{align-self:center;height:2.75rem}
 .itx>svg,.nmx .chr{color:var(--acc)}
 .itx:active,.nmx:active,.itn:active{background:var(--pickb)}
@@ -478,7 +473,7 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:.88}
 #cpk .cpks{border-radius:10px}
 .rmenu{border-radius:6px;box-shadow:0 8px 24px var(--shade)}
 /* 判定の札: 塗りつぶし(遠くからでも分かるように) */
-.badge{display:inline-block;padding:2px 11px;font-family:var(--num);font-size:1rem;line-height:1.4;letter-spacing:.04em;font-weight:600;border:0;border-radius:4px;background:var(--sub);color:var(--on-st)}
+.badge{display:inline-block;padding:2px 10px;font-size:.86rem;line-height:1.5;letter-spacing:.02em;font-weight:800;border:0;border-radius:4px;background:var(--sub);color:var(--on-st)}
 .badge.ok{background:var(--ok);color:var(--on-st)}
 .badge.ng{background:var(--ng);color:var(--on-st)}
 /* 低圧・高圧などの切り替え: プルダウン。メニューは下に小さく開く */
@@ -496,67 +491,55 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:.88}
 .dmenu button[aria-checked="true"]{color:var(--acc);background:var(--pick)}
 .dmenu button[aria-checked="true"]::after{content:"✓";margin-left:auto;font-weight:800}
 /* ===== 計算結果 ===== */
-/* まとめの文 → 計器の3つの数字(箱なし・縦の線で分ける) → 一覧(タップで開く) */
+/* まとめの文 → 3つの数字(箱なし・縦の線で分ける。kpHTML が作る) → 一覧(タップで開く) */
 .rsum{margin:0 0 12px}
 .rsum .take{margin:0 0 10px;font-size:.9rem;line-height:1.65}
 .rsum .take b{font-variant-numeric:tabular-nums}
 .rsum .take .ng{color:var(--ng);font-weight:700}
-.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:8px 0;border-block:1px solid var(--line)}
-.kpc{min-width:0;padding:0 10px;container-type:inline-size;display:flex;flex-direction:column}
+/* 名前(上)・値(下)・注(小さく)。3列で、縦の線の位置はどこも同じ。値の大きさは、そのならびの中のいちばん長い値(--n=何文字ぶんの幅か)に合わせて全部同じにする */
+.kp{--max:1.4rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;container-type:inline-size;padding:8px 0;border-block:1px solid var(--line);text-align:left}
+.kpc{min-width:0;padding:0 10px;display:flex;flex-direction:column}
 .kpc:first-child{padding-left:0}
 .kpc+.kpc{border-left:1px solid var(--line)}
-.kpc .k{font-size:.7rem;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 数字は枠の幅に合わせて小さくし、入りきらない大きい数字は「…」で切らずに折り返す */
-.kpc .v{margin:auto 0 0;font-family:var(--num);font-weight:600;font-size:clamp(1.1rem,30cqi,1.9rem);line-height:1.2;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.kpc .v small{font-family:var(--font);font-size:.72rem;color:var(--sub);font-weight:700;margin-left:2px}
-.kpc .n{font-size:.7rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpc.w2{grid-column:span 2}
+.kpc.w3{grid-column:1/-1}
+.kpc .k{font-size:.72rem;font-weight:600;line-height:1.5;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpc .v{font-weight:800;font-size:clamp(.62rem,calc((33.3cqi - 24px)/var(--n,4)),var(--max));line-height:1.3;color:var(--ink);white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.kpc .n{font-size:.72rem;line-height:1.4;color:var(--sub);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.kpc .n .ib{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .kpc.good .v{color:var(--ok)}.kpc.bad .v{color:var(--ng)}
-@media (max-width:379px){.kpc{padding-inline:7px}.kpc .k,.kpc .n{white-space:normal;overflow-wrap:anywhere;line-height:1.25}.kpc .n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.5em}.kpc .v small{margin-left:1px}}
+.kp.s{--max:1rem}
+.kp.s .v{font-weight:700}
+@media (max-width:359px){.kp{--max:1.2rem}.kpc{padding-inline:7px}.kpc .k{font-size:.67rem;letter-spacing:-.02em}}
 .take .ib{display:inline-block}
-@media (max-width:430px){.kpc .n{white-space:normal;overflow-wrap:anywhere;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.6em}.kpc .n .ib{display:inline-block;max-width:100%}}
 .whs:not(.w4) .whi.wt2{flex-direction:column;gap:0;line-height:1.15;font-size:1rem}.whs:not(.w4) .whi.wt2 small{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.68rem}
-/* 一覧: 番号を1本の線でつなぐ(幹線から枝が出る単線図のように)。NG・要確認は番号も赤 */
+/* 一覧: 番号・名前・判定 → 名前と値(.kp) → 横棒(左=値、右=基準)。NG・要確認は番号も赤 */
 .rcl{gap:0!important}
 .rcc{position:relative;padding:0!important;border-radius:0;overflow:visible}
-.rcc+.rcc::after{content:"";position:absolute;left:34px;right:0;top:0;height:1px;background:var(--grid)}
-.rcc::before{content:"";position:absolute;left:calc(.8rem*.85 - 1px);top:0;bottom:0;width:2px;background:var(--line)}
-.rcc:first-child::before{top:1.3rem}
-.rcc:last-child::before{bottom:auto;height:1.3rem}
-.rcc:only-child::before{display:none}
-.rrow{position:relative;display:block;width:100%;padding:11px 0 12px;font:inherit;color:inherit;text-align:left;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.rch .n{position:relative;font-family:var(--num);box-shadow:0 0 0 4px var(--card)}
+.rcc+.rcc{border-top:1px solid var(--line)}
+.rrow{position:relative;display:block;width:100%;padding:12px 0;font:inherit;color:inherit;text-align:left;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rcc.bad .rch .n{background:var(--ng);color:var(--on-st)}
-.rrow .rch{margin-bottom:3px;gap:12px;align-items:flex-start}
-.rrow .rch .t{font-size:.95rem}
-.rrow .rch::after{content:"";flex:none;width:.5em;height:.5em;margin:.62em 4px 0 -2px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
-.rcc.op .rrow .rch::after{transform:rotate(-135deg) translate(-1px,-1px)}
-/* 答え: 小さい名前の下に、計器の数字で大きく */
-.rmeta{display:flex;gap:2px 22px;flex-wrap:wrap;margin:0 0 0 34px;font-size:.7rem;font-weight:600;color:var(--sub)}
-.rmeta>span{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:4px;align-items:baseline}
-.rmeta b{grid-row:2;font-family:var(--num);font-size:1.62rem;line-height:1.15;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
-.rmeta small{grid-row:2;font-size:.72rem;color:var(--sub);font-weight:600}
-.rmeta .ng b{color:var(--ng)}
-.gbar{position:relative;height:10px;margin:8px 0 3px 34px;background:var(--grid);border-radius:2px}
+.rrow .rch{margin-bottom:6px;gap:8px;align-items:center}
+.rrow .rch .t{font-size:1rem;font-weight:800}
+.rrow .rch::after{content:"";flex:none;width:.5em;height:.5em;margin:0 4px 0 2px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:translateY(-25%) rotate(45deg);transition:transform .15s}
+.rcc.op .rrow .rch::after{transform:translateY(25%) rotate(-135deg)}
+.rrow .kp,.rdx2 .kp{padding:0;border:0}
+.gbar{position:relative;height:10px;margin:10px 0 5px;background:var(--grid);border-radius:2px}
 .gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--ok)}
 .gbar i.ng{background:var(--ng)}
 .gbar i.wa{background:var(--wa)}
 .gbar u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:var(--refl);border-radius:0;box-shadow:0 0 0 1px var(--card)}
-.gbl{display:flex;justify-content:space-between;gap:8px;margin:0 0 0 34px;font-size:.74rem;color:var(--sub);font-variant-numeric:tabular-nums}
-.rdx2{display:none;margin-left:34px;padding:0 0 14px}
+.gbl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin:0;font-size:.78rem;line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums}
+.gbl span:nth-child(2){margin-left:auto;text-align:right}
+.gbl b{font-weight:700;color:var(--ink)}
+.gbl .ng,.gbl .ng b{color:var(--ng)}
+.rdx2{display:none;padding:0 0 14px}
 .rcc.op .rdx2{display:block}
-/* 開いたときは、行に出ている電線・ブレーカー・電圧降下のタイルははぶく(同じことを2回出さない) */
-.rdx2 .rcg{display:none}
-.rdx2 .rcs,.rdx2 .rcb{margin-top:6px;font-size:.8rem;line-height:1.7}
-.rdx2 .rcb{border-top:1px solid var(--grid)}
-.rdx2 .gbk{margin:8px 0 0}
-.rdx2 .gbk .gbar,.rdx2 .gbk .gbl{margin-left:0}
+.rcc.op .rrow{padding-bottom:8px}
+.rdx2 .gbk{margin:0}
+.rdx2 .gbk .gbar{margin-top:6px}
+.rdx2 .kp{margin-top:10px;padding-top:10px;border-top:1px solid var(--grid)}
 .rcfix{border-radius:5px}
-.rct{background:var(--zb);border:0;border-radius:5px;padding:6px 10px 8px}
-.rct .k{font-size:.7rem;color:var(--sub)}
-.rct .v{font-family:var(--num);font-weight:600;font-size:1.3rem;letter-spacing:0}
-.rct .v small{font-family:var(--font);font-weight:600}
-.rct .rbar{display:none}
-.rcs b,.rcb b{font-weight:700}
 .rdet{border-radius:6px;background:var(--pick)}
 .aib,.rfoot .aib.fmb{min-height:2.75rem;border:1.5px solid var(--inl);border-radius:6px;font-weight:700}
 /* 幹線の切り替え(タブ): 高さのそろった1本のバー。今の幹線はアプリの色で塗る */
@@ -564,7 +547,7 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:.88}
 .chips{display:flex;align-items:center;gap:4px;padding:0;margin:0;scroll-padding:0 4px}
 .chip,.chips .tadd,.tadd,.nb{height:2.6rem;margin:0;box-shadow:none}
 .chip{display:inline-flex;align-items:center;gap:7px;padding:0 12px 0 8px;border:0;border-radius:5px;background:transparent;color:var(--sub);max-width:12em;font-weight:700;font-size:.88rem}
-.chip .cn{width:1.7em;height:1.7em;font-family:var(--num);font-size:.8rem;background:var(--fill);color:var(--ink)}
+.chip .cn{width:1.7em;height:1.7em;font-size:.8rem;background:var(--fill);color:var(--ink)}
 .chip[aria-current="true"]{background:var(--acc);color:var(--on-acc);font-weight:800;box-shadow:none}
 .chip[aria-current="true"] .cn{background:var(--on-acc);color:var(--acc)}
 .chips .tadd,.tadd{display:inline-flex;align-items:center;gap:5px;padding:0 12px 0 10px;border:1.5px solid var(--inl);border-radius:5px;background:none;color:var(--acc);font-weight:800;font-size:.86rem}
@@ -620,16 +603,22 @@ body{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px
 .btns:has(>#go),.btns:has(>#hgo){padding-inline:14px}
 #rows>.rc,#hrows>.rc{padding:12px 14px}
 }
-@media (min-width:701px){.top{margin-bottom:12px;padding-block:14px}.top .mei{height:36.3px}.top .sbtn{justify-self:start;min-width:16rem}}
+/* 背の低い画面(iPhone SE など): 帯・タブ・「計算」の段を少しずつ詰めて、開いたまま「計算」まで見えるようにする */
+@media (max-width:359px){.top{gap:7px}.top .sbtn,.top .swhb{padding-inline:8px;font-size:.86rem}.top .swhg{padding-inline:0}}
+@media (max-width:700px) and (max-height:700px){.top{padding-block:6px}.rnav{padding-block:4px}.ccp{padding-block:2px;margin-bottom:6px}#rows>.rc,#hrows>.rc{padding-block:8px}.btns:has(>#go),.btns:has(>#hgo){padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}#go,#hgo{min-height:3rem}}
+@media (min-width:701px){.top{gap:16px;margin-bottom:12px}.top .mei{height:26px;stroke-width:20}.top .sbtn{flex:0 1 26rem}.top .thm{margin-left:auto}}
 @media (min-width:1280px){.top{margin-left:-20px;padding-left:20px}}
 </style>
 <script id="ds-dash-js">
 /* ===== 見た目の仕組み(4つのアプリで共通の部品) ===== */
-/* 使い方の文(.lead): 「計算」を1回押した人には出さない(アプリごとに覚える) */
-(function(){var K="ds-used:"+location.pathname.replace(/index\.html$/,""),r=document.documentElement;try{if(localStorage.getItem(K))r.classList.add("used")}catch(e){}
-document.addEventListener("click",function(e){if(r.classList.contains("used")||!(e.target.closest&&e.target.closest("#go,#hgo")))return;r.classList.add("used");try{localStorage.setItem(K,"1")}catch(x){}},true)})();
 /* 許容に対する横棒: v=値、lim=許容(縦の線)。良い/悪い/注意で色を変える */
 function gbBar(v,lim,st){if(!(isFinite(v)&&isFinite(lim)&&lim>0))return "";var mx=Math.max(lim*1.25,v*1.04),w=Math.max(1.5,Math.min(100,v/mx*100)),m=lim/mx*100;return '<div class="gbar" aria-hidden="true"><i class="'+(st||"")+'" style="width:'+w.toFixed(1)+'%"></i><u style="left:'+m.toFixed(1)+'%"></u></div>'}
+/* 数字のならび(名前は上・値は下): T=[{k:名前,v:値(HTML),n:注,c:good/bad/w2(2列ぶん)}]。値の字の大きさは、いちばん長い値が1列に収まる大きさに全部そろえる(--n=幅。1=全角1文字ぶん) */
+function kpW(s){return String(s).replace(/<[^>]*>/g,"").replace(/&[a-z]+;/g,"&").split("").reduce(function(a,c){return a+(/[\u3000-\u9fff\uff00-\uffef]/.test(c)?1:/[mMW%\u338e-\u33a1]/.test(c)?.95:/[.,:;'\u30fb |]/.test(c)?.32:c==="-"||c==="("||c===")"?.42:.66)},0)}
+function kpHTML(T,cl){var w=3;T.forEach(function(t){var x=kpW(t.v)/(/w3/.test(t.c||"")?3.4:/w2/.test(t.c||"")?2.2:1);if(x>w)w=x});
+return '<div class="kp'+(cl?" "+cl:"")+'" style="--n:'+w.toFixed(2)+'">'+T.map(function(t){return '<div class="kpc'+(t.c?" "+t.c:"")+'"><div class="k">'+t.k+'</div><div class="v">'+t.v+'</div>'+(t.n?'<div class="n">'+t.n+'</div>':'')+'</div>'}).join("")+'</div>'}
+/* 横棒の下の文: 左=値、右=基準。a・b=[名前,値,後ろに付ける文(省ける),赤くするか] */
+function gblHTML(a,b){function s(x){return '<span'+(x[3]?' class="ng"':'')+'>'+x[0]+' <b>'+x[1]+'</b>'+(x[2]||'')+'</span>'}return '<div class="gbl">'+s(a)+(b?s(b):'')+'</div>'}
 /* 一覧の行を開いた/閉じた状態を、計算し直しても覚えておく */
 var RCOPEN={};
 function rcIsOpen(k,i,def){var s=RCOPEN[k];return (s&&i in s)?s[i]:def}
@@ -651,31 +640,31 @@ sync()}
 function plKp(PH,isMan){var el=document.getElementById("plKp");if(!el)return;if(!PH||!PH.length){el.hidden=true;el.innerHTML="";return}
 var t=function(v){return String(v||"").trim()},n=PH.length,sk=0,ok=PH.filter(function(p){if(p.ai==="ok")return true;if(p.ai!=="skip")return !!(isMan&&isMan(p)&&t(p.basho)&&t(p.koshu));if(t(p.koshu)||t(p.basho)||t(p.koutei)||t(p.naiyo)||(p.kbr||[]).some(t))return true;sk++;return false}).length,ks={},bs={};PH.forEach(function(p){if(t(p.koshu))ks[t(p.koshu)]=1;if(t(p.basho))bs[t(p.basho)]=1});
 var nn=PH.filter(function(p){return !t(p.koshu)}).length,nk=Object.keys(ks).length,nb=Object.keys(bs).length;
-el.innerHTML='<div class="kpc"><div class="k">写真</div><div class="v">'+n+'<small>枚</small></div><div class="n">'+(nb?'場所 '+nb+'か所':'場所は未入力')+'</div></div>'+
-'<div class="kpc '+(ok===n?'good':'')+'"><div class="k">仕分けずみ</div><div class="v">'+ok+'<small>/ '+n+'</small></div><div class="n">'+(ok===n?'すべて仕分けずみ':sk===n-ok?'手入力待ち '+sk+'枚':'のこり '+(n-ok-sk)+'枚'+(sk?' <span style="display:inline-block">手入力待ち '+sk+'枚</span>':''))+'</div></div>'+
-'<div class="kpc"><div class="k">工種</div><div class="v">'+nk+'<small>工種</small></div><div class="n">'+(nk?(nn?'未入力 '+nn+'枚':'すべて入力ずみ'):'工種は未入力')+'</div></div>';
+el.innerHTML=kpHTML([{k:'写真',v:n+'枚',n:nb?'場所 '+nb+'か所':'場所は未入力'},
+{k:'仕分けずみ',v:ok+'/'+n,c:ok===n?'good':'',n:ok===n?'すべて<span style="display:inline-block">仕分けずみ</span>':sk===n-ok?'手入力待ち '+sk+'枚':'のこり '+(n-ok-sk)+'枚'+(sk?' <span style="display:inline-block">手入力待ち '+sk+'枚</span>':'')},
+{k:'工種',v:String(nk),n:nk?(nn?'未入力 '+nn+'枚':'すべて<span style="display:inline-block">入力ずみ</span>'):'工種は未入力'}]);
 el.hidden=false}
 </script>
 <style id="ds-dash-pl-css">
 /* 施工写真台帳だけの見た目(銘板の帯・数字・写真の一覧)。写真が主役なので、写真は枠なしで大きく */
 body{padding-top:env(safe-area-inset-top,0px)}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px;margin:0 calc(-1*var(--gut)) 0}
-.top .ib{flex:none;width:44px;height:44px;border:0;border-radius:6px;background:rgba(255,255,255,.12);color:#fff}
+.top{margin-top:0}
+.top .ib{flex:none;width:2.5rem;height:2.5rem;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.12);color:#fff}
 .top .thm{display:flex}.top .thm button{border:0;appearance:none;-webkit-appearance:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.swhr{grid-column:1/-1;display:flex;gap:8px;min-width:0}
-.top .swhb{flex:1;width:auto;min-width:0;border-radius:6px;background:rgba(255,255,255,.12);color:#fff}
+.swhr{order:2;flex:1 1 0;display:flex;gap:8px;min-width:0}
+.top .swhb{flex:1;width:auto;min-width:0;min-height:2.5rem;padding:0 10px;font-size:.92rem;border-radius:6px;background:rgba(255,255,255,.16);color:#fff}
 .top .swhb span.no{color:#fff;opacity:1}.top .swhb svg{color:#fff}
 .top .swhb:focus-visible{outline-color:#fff}
 .pjc{padding-block:4px}
 #pjInfo[open]{padding-bottom:8px}
-#plKp{margin:0 -14px;padding:10px 14px;background:var(--card);border:0;border-bottom:1px solid var(--grid)}
+#plKp{margin:0 -14px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--grid)}#plKp .kp{padding:0;border:0}
 .tools{margin:0 -14px;padding:10px 14px 4px;background:var(--card)}
 .tools .seg{max-width:none}
 .tools2{margin:0 -14px 8px;padding:0 14px 8px;background:var(--card)}
 .gh{margin:14px 0 0;padding-bottom:6px;border-bottom:2px solid var(--refl);font-size:16px;font-weight:800}
 .grid{gap:12px 8px}
 .ph{border:0;border-radius:4px}
-.ph .no{border-radius:4px;font-family:var(--num);font-weight:600;font-size:14px}
+.ph .no{border-radius:4px;font-weight:700;font-size:13px}
 .ph .st{border-radius:4px;box-shadow:none}
 .ph .tx{padding:6px 8px 8px}
 .pick{border:0;border-bottom:1px solid var(--grid);border-radius:0;background:none;padding:4px 0;margin:0;min-height:38px;font-size:14px}
@@ -697,10 +686,11 @@ label.chip{max-width:none;height:auto;min-height:2.75rem;padding:4px 0;backgroun
 .btns{padding-bottom:8px}
 .ban button.x{min-width:44px;min-height:44px;margin:-8px -8px -8px 0}.lrow .rm{min-width:40px;min-height:44px;margin-right:-8px}
 .pkp,#swh .swhp{border-radius:10px 10px 0 0}#swh .swhm,.khd,.files li,.gadd,.gfold{border-radius:5px}
-@media (min-width:701px){#swh .swhp{border-radius:10px}.top{padding-inline:16px}}
+@media (min-width:701px){#swh .swhp{border-radius:10px}.top{padding-inline:16px}.swhr{flex:0 1 29rem}}
 @media (min-width:701px){.top,#plKp,.tools,.tools2{margin-inline:0}.top{margin-bottom:12px}#plKp,.tools{border-radius:0}.edimg{margin-inline:0}}
 .tools2:not(:has(>:not([hidden]))){display:none}.tools:has(+.tools2>#ordReset[hidden]){padding-bottom:10px;margin-bottom:8px}
 .btn::before{margin-right:0!important}
+@media (max-width:359px){.top .swhb svg{display:none}.top .swhb{padding-inline:8px;font-size:.86rem}.top .ib{width:2.25rem}.swhr{gap:6px}}
 @media (max-width:350px){.bar .btn{padding-inline:4px;font-size:.84rem;gap:4px}}
 </style>
 <style id="ds-swh">
@@ -779,9 +769,8 @@ label.chip{max-width:none;height:auto;min-height:2.75rem;padding:4px 0;backgroun
 <main>
 <header class="top">
 <h1><svg class="mei" viewBox="20 12 5972 976" aria-hidden="true"><path d="M514 828V560L470 577Q463 580 456 580Q441 580 430 570Q420 559 420 544Q420 533 426 524Q433 514 444 510L514 482V344Q514 329 524 318Q535 308 550 308Q565 308 576 318Q586 329 586 344V454L680 417V292Q680 277 690 266Q701 256 716 256Q731 256 742 266Q752 277 752 292V389L853 349Q864 344 877 344Q904 344 924 364Q944 384 944 412Q944 457 930 514Q915 572 893 608Q883 626 862 626Q847 626 836 616Q826 605 826 590Q826 579 832 570Q848 543 859 500Q870 456 872 419L752 466V718Q752 733 742 744Q731 754 716 754Q701 754 690 744Q680 733 680 718V494L586 531V828Q586 840 594 848Q602 856 614 856H843Q852 856 859 852Q866 847 869 839Q881 807 884 769Q886 755 896 745Q906 735 920 735Q935 735 946 746Q956 756 956 771L955 784Q950 829 936 865Q925 893 900 910Q874 928 843 928H614Q573 928 544 898Q514 869 514 828ZM406 299Q406 284 417 273Q466 224 495 174Q524 124 542 55Q545 43 554 35Q564 27 577 27Q592 27 602 38Q613 48 613 63Q613 68 611 75Q600 119 585 152H913Q928 152 938 162Q949 173 949 188Q949 203 938 214Q928 224 913 224H549Q513 280 467 325Q457 335 442 335Q427 335 416 324Q406 314 406 299ZM176 908Q161 896 161 879Q161 864 172 854Q182 843 197 843Q209 843 220 851Q251 875 264 875Q278 875 282 863Q305 807 315 722Q325 638 325 508V431H231Q222 583 190 698Q159 812 97 921Q92 929 84 934Q75 940 65 940Q50 940 40 930Q29 919 29 904Q29 894 34 886Q105 760 134 624Q163 489 163 279V234H64Q49 234 38 224Q28 213 28 198Q28 183 38 172Q49 162 64 162H199V65Q199 50 210 40Q220 29 235 29Q250 29 260 40Q271 50 271 65V162H392Q407 162 418 172Q428 183 428 198Q428 213 418 224Q407 234 392 234H235V279Q235 333 234 359H337Q362 359 380 376Q397 394 397 419V508Q397 643 386 735Q374 827 349 889Q339 916 316 932Q292 947 264 947Q226 947 176 908ZM1076 850Q1076 835 1086 824Q1097 814 1112 814H1464V198H1164Q1149 198 1138 188Q1128 177 1128 162Q1128 147 1138 136Q1149 126 1164 126H1836Q1851 126 1862 136Q1872 147 1872 162Q1872 177 1862 188Q1851 198 1836 198H1536V814H1888Q1903 814 1914 824Q1924 835 1924 850Q1924 865 1914 876Q1903 886 1888 886H1112Q1097 886 1086 876Q1076 865 1076 850ZM2388 898Q2379 893 2374 884Q2368 876 2368 866Q2368 851 2378 840Q2389 830 2404 830Q2413 830 2421 834Q2495 873 2554 873Q2565 873 2574 864Q2636 799 2661 702H2096Q2081 702 2070 692Q2060 681 2060 666Q2060 651 2070 640Q2081 630 2096 630H2676Q2682 580 2682 523Q2682 519 2678 519H2322Q2294 519 2276 498Q2258 477 2262 451L2298 202Q2300 188 2310 179Q2320 170 2334 170Q2349 170 2360 180Q2370 191 2370 206L2369 215L2362 262H2722Q2737 262 2748 272Q2758 283 2758 298Q2758 313 2748 324Q2737 334 2722 334H2352L2335 447H2678Q2710 447 2732 469Q2754 491 2754 523Q2754 579 2748 630H2910Q2925 630 2936 640Q2946 651 2946 666Q2946 681 2936 692Q2925 702 2910 702H2735Q2706 830 2626 914Q2612 928 2593 936Q2574 945 2554 945Q2477 945 2388 898ZM2084 284V142Q2084 114 2104 94Q2124 74 2152 74H2848Q2876 74 2896 94Q2916 114 2916 142V284Q2916 299 2906 310Q2895 320 2880 320Q2865 320 2854 310Q2844 299 2844 284V146H2156V284Q2156 299 2146 310Q2135 320 2120 320Q2105 320 2094 310Q2084 299 2084 284ZM3192 612V288Q3192 263 3210 246Q3227 228 3252 228H3464V176H3110Q3095 176 3084 166Q3074 155 3074 140Q3074 125 3084 114Q3095 104 3110 104H3464V63Q3464 48 3474 38Q3485 27 3500 27Q3515 27 3526 38Q3536 48 3536 63V104H3890Q3905 104 3916 114Q3926 125 3926 140Q3926 155 3916 166Q3905 176 3890 176H3536V228H3749Q3774 228 3792 246Q3809 263 3809 288V612Q3809 637 3792 654Q3774 672 3749 672H3252Q3227 672 3210 654Q3192 637 3192 612ZM3144 920Q3144 909 3150 900Q3156 891 3166 887Q3207 870 3233 848Q3259 826 3281 792H3067Q3052 792 3042 782Q3031 771 3031 756Q3031 741 3042 730Q3052 720 3067 720H3933Q3948 720 3958 730Q3969 741 3969 756Q3969 771 3958 782Q3948 792 3933 792H3719Q3741 826 3767 848Q3793 870 3834 887Q3844 891 3850 900Q3856 909 3856 920Q3856 935 3846 946Q3835 956 3820 956Q3813 956 3805 953Q3745 927 3706 890Q3668 853 3637 792H3363Q3332 853 3294 890Q3255 927 3195 953Q3188 956 3180 956Q3165 956 3154 946Q3144 935 3144 920ZM3737 600V546H3264V600ZM3737 474V423H3264V474ZM3737 351V300H3264V351ZM4118 335Q4118 310 4134 291L4329 53Q4340 39 4357 39Q4372 39 4382 50Q4393 60 4393 75Q4393 88 4385 98L4194 331H4806L4709 195Q4702 184 4702 174Q4702 159 4712 148Q4723 138 4738 138Q4757 138 4767 153L4869 295Q4882 313 4882 335Q4882 363 4862 383Q4843 403 4814 403H4186Q4158 403 4138 383Q4118 363 4118 335ZM4169 861V603Q4169 574 4189 554Q4209 535 4237 535H4763Q4792 535 4812 554Q4831 574 4831 603V861Q4831 890 4812 910Q4792 929 4763 929H4237Q4209 929 4189 910Q4169 890 4169 861ZM4759 857V607H4241V857ZM5488 889V585H5454Q5439 585 5428 574Q5418 564 5418 549Q5418 534 5428 524Q5439 513 5454 513H5488V130Q5488 105 5506 88Q5523 70 5548 70H5882Q5897 70 5908 80Q5918 91 5918 106Q5918 121 5908 132Q5897 142 5882 142H5560V217H5842Q5857 217 5868 228Q5878 239 5878 253Q5878 268 5868 278Q5857 289 5842 289H5560V365H5842Q5857 365 5868 376Q5878 386 5878 401Q5878 416 5868 426Q5857 437 5842 437H5560V513H5936Q5951 513 5962 524Q5972 534 5972 549Q5972 564 5962 574Q5951 585 5936 585H5560V889Q5560 891 5562 892Q5564 894 5566 893Q5624 867 5678 814Q5688 804 5703 804Q5718 804 5728 814Q5739 825 5739 840Q5739 855 5728 866Q5665 928 5595 958Q5580 965 5564 965Q5534 965 5511 943Q5488 921 5488 889ZM5189 933V288H5123V617Q5123 632 5112 642Q5101 653 5087 653Q5072 653 5062 642Q5051 632 5051 617V276Q5051 252 5068 234Q5086 216 5111 216H5189V67Q5189 52 5200 42Q5210 31 5225 31Q5240 31 5250 42Q5261 52 5261 67V216H5337Q5362 216 5380 234Q5397 252 5397 276V617Q5397 632 5386 642Q5376 653 5361 653Q5346 653 5336 642Q5325 632 5325 617V288H5261V933Q5261 948 5250 958Q5240 969 5225 969Q5210 969 5200 958Q5189 948 5189 933ZM5908 950Q5783 876 5732 739Q5728 728 5728 716Q5728 697 5738 680Q5748 664 5765 655Q5795 640 5824 612Q5835 602 5849 602Q5864 602 5874 612Q5885 623 5885 638Q5885 654 5874 664Q5838 698 5801 718Q5823 775 5858 816Q5892 857 5944 888Q5953 893 5958 902Q5963 910 5963 920Q5963 935 5952 946Q5941 956 5927 956Q5916 956 5908 950Z"/></svg><span class="vht">施工写真台帳</span></h1>
-<div class="thm" id="thm" role="group" aria-label="画面の色"><button type="button" data-th="auto" aria-pressed="false" title="端末の設定に合わせる">自動</button><button type="button" data-th="light" aria-pressed="false">ライト</button><button type="button" data-th="dark" aria-pressed="false">ダーク</button></div>
-
 <div class="swhr"><button type="button" class="swhb" id="swhB" aria-haspopup="dialog" title="工事を選ぶ"><span id="swhN"></span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4-4 4 4M6 12l4 4 4-4"/></svg></button><button type="button" class="ib" id="stBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+<div class="thm"><button type="button" id="thm" aria-label="ライトとダークの切り替え" title="ライトとダークの切り替え"></button></div>
 </header>
 
 <section class="card pjc">
@@ -817,7 +806,7 @@ label.chip{max-width:none;height:auto;min-height:2.75rem;padding:4px 0;backgroun
 </details>
 </section>
 
-<div class="kp" id="plKp" hidden></div>
+<div id="plKp" hidden></div>
 <div class="tools">
 <div class="seg" id="sortSeg" role="group" aria-label="並べ方"><button type="button" data-s="koshu">工種別</button><button type="button" data-s="basho">場所別</button><button type="button" data-s="date">日付順</button><button type="button" data-s="add">追加順</button></div>
 </div>
@@ -2158,11 +2147,14 @@ Object.keys(m).forEach(k=>{if(Array.isArray(m[k])){const v=m[k].map(x=>idm[Strin
 if(Object.keys(no).length){pj.order=no;await DB.put("projects",pj)}}
 await switchPj(pj.id);openSt();$("bkMsg").textContent="「"+pj.name+"」として写真"+n+"枚を読み込みました。"+(o.photos.length>n?"("+(o.photos.length-n)+"枚は写真本体がなく読み込めませんでした)":"")}
 catch(err){m.textContent="読み込めませんでした: "+err.message;m.classList.add("ng")}finally{BUSY=false}});
-/* テーマ(電圧降下アプリと共通の app-theme) */
+/* 画面の色: 題名の右のマーク(#thm)を押すたびにライト ⇄ ダーク(持ち主 2026-12-24「タップすると切り替えでいいやろ」「他のアプリも共通」)。
+   はじめは端末の設定どおり。選んだ色が端末の設定と同じになったら覚えるのをやめる(夜だけダークなどの端末の設定に、また付いていくように)。端末の app-theme は4つのアプリで共通 */
+const THQ=matchMedia("(prefers-color-scheme:dark)"),thSys=()=>THQ.matches?"dark":"light";
 function thCur(){const t=document.documentElement.getAttribute("data-theme");return t==="light"||t==="dark"?t:"auto"}
+function thNow(){const t=thCur();return t==="auto"?thSys():t}
 const THM=[...document.querySelectorAll('meta[name="theme-color"]')],THC=THM.map(m=>m.content);
-function thShow(){const t=thCur();THM.forEach((m,k)=>{m.content=t==="auto"||(t==="dark")===/dark/.test(m.media)?THC[k]:THC[1-k]});document.querySelectorAll("#thm button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.th===t)))}
-thShow();$("thm").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.th;
+function thShow(){const t=thCur();THM.forEach((m,k)=>{m.content=t==="auto"||(t==="dark")===/dark/.test(m.media)?THC[k]:THC[1-k]});const b=$("thm"),x=thNow()==="dark"?"ライトに切り替え":"ダークに切り替え";b.title=x;b.setAttribute("aria-label",x)}
+thShow();THQ.addEventListener?.("change",thShow);$("thm").addEventListener("click",()=>{let t=thNow()==="dark"?"light":"dark";if(t===thSys())t="auto";
 if(t==="auto"){ls("app-theme",null);document.documentElement.removeAttribute("data-theme")}else{ls("app-theme",t);document.documentElement.setAttribute("data-theme",t)}thShow()});
 
 /* ===== クラウド保存(Googleでログイン) =====
