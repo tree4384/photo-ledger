@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>施工写真台帳</title>
+<script>window.APP_V="photo-ledger-67";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
 <meta name="description" content="工事写真を取り込み、AI(Gemini)が工種・内容・黒板の文字を入力。工種ごと・工程順に並べて、施工写真台帳をPDFとExcelで出力します。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=2" type="image/png">
@@ -2186,10 +2187,10 @@ function gProv(hint){const p=new firebase.auth.GoogleAuthProvider();p.addScope("
 function popupErr(e){const c=(e&&e.code)||"";if(/popup-closed|cancelled-popup/.test(c))return;console.warn(e);ban("Googleに接続できませんでした。"+(/network/.test(c)?"電波のよいところで、":"")+"もう一度押してください",null,6000)}
 /* ボタンを押した直後にポップアップを開く(iPhoneは、少しでも待つとポップアップを止めてしまう) */
 function csSignIn(){if(!fbAuth){ban("クラウドの準備中です。電波のある場所で少し待ってから、もう一度押してください",null,5000);fbInit().catch(()=>{});return}
-const p=gProv();fbAuth.signInWithPopup(p).then(r=>{if(r&&r.credential&&r.credential.accessToken)tokSet(r.credential.accessToken);csKick(0)}).catch(e=>{
-const c=(e&&e.code)||"";if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c))return fbAuth.signInWithRedirect(p);popupErr(e)}).finally(csShow)}
+const p=gProv();CS.auth=Date.now();fbAuth.signInWithPopup(p).then(r=>{if(r&&r.credential&&r.credential.accessToken)tokSet(r.credential.accessToken);csKick(0)}).catch(e=>{
+const c=(e&&e.code)||"";if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c))return fbAuth.signInWithRedirect(p);popupErr(e)}).finally(()=>{CS.auth=0;csShow()})}
 function csDriveConnect(){const u=fbAuth&&fbAuth.currentUser;if(!u){csSignIn();return}
-u.reauthenticateWithPopup(gProv(u.email||"")).then(r=>{if(r&&r.credential&&r.credential.accessToken)tokSet(r.credential.accessToken);CS.apiOff=false;csKick(0)}).catch(popupErr).finally(csShow)}
+CS.auth=Date.now();u.reauthenticateWithPopup(gProv(u.email||"")).then(r=>{if(r&&r.credential&&r.credential.accessToken)tokSet(r.credential.accessToken);CS.apiOff=false;csKick(0)}).catch(popupErr).finally(()=>{CS.auth=0;csShow()})}
 function csSignOut(){if(!fbAuth)return;if(!confirm("ログアウトしますか?(この端末の写真はそのまま残ります。ログインし直せば、続きから同期します)"))return;tokSet(null);fbAuth.signOut()}
 
 function csOwner(){try{return JSON.parse(localStorage.getItem("pl-owner")||"null")}catch(e){return null}}
@@ -2207,7 +2208,8 @@ function getRec(s,id){return db().then(d=>rq(d.transaction(s).objectStore(s).get
 function uOf(v){return v._u||v.created||1}
 function markSynced(s,id,u){return wtx([s],t=>{const os=t.objectStore(s),r=os.get(id);r.onsuccess=()=>{const v=r.result;if(v&&uOf(v)===u){v._u=u;v._c=u;os.put(v)}}})}
 const DMAP=new Map(); /* 写真id → ドライブのファイルid(画面で持っている写真に、まだ入っていないときのため) */
-DB.put=(s,v)=>{if(s==="photos"){v._u=Math.max(stamp(),(v._u||0)+1);if(!v._d&&DMAP.has(v.id))v._d=DMAP.get(v.id);CS.pend.add(v.id)}else if(s==="projects"){v._u=Math.max(stamp(),(v._u||0)+1);CS.pendPj.add(v.id)}return RAW.put(s,v).then(r=>{csKick();return r})};
+const NG=new Set(); /* 端末に書けていない写真・工事の id(あるあいだ ds-up は読み直さない) */
+DB.put=(s,v)=>{if(s==="photos"){v._u=Math.max(stamp(),(v._u||0)+1);if(!v._d&&DMAP.has(v.id))v._d=DMAP.get(v.id);CS.pend.add(v.id)}else if(s==="projects"){v._u=Math.max(stamp(),(v._u||0)+1);CS.pendPj.add(v.id)}return RAW.put(s,v).then(r=>{NG.delete(v.id);csKick();return r},e=>{NG.add(v.id);throw e})};
 DB.addPhoto=(m,img)=>{m._u=stamp();CS.pend.add(m.id);return RAW.addPhoto(m,img).then(r=>{csKick();return r})};
 DB.delPhoto=async id=>{let r=null;try{r=await getRec("photos",id)}catch(e){}await RAW.delPhoto(id);csGone("ph",id,r&&r._d)};
 DB.resetProject=async(np,ids)=>{const dm={};try{(await RAW.byPj(np.id)).forEach(p=>{dm[p.id]=p._d})}catch(e){}
@@ -2236,7 +2238,7 @@ function pjEmpty(p){return !["name","place","company"].some(k=>(p[k]||"").trim()
 async function pjCount(id){const d=await db();return rq(d.transaction("photos").objectStore("photos").index("pj").count(id))}
 function csPut(ref,v,del){return fbDb.runTransaction(async t=>{const c=await t.get(ref),b=c.exists?c.data():null;
 if(b&&(b.del?del:(+b._u||0)>v._u))return false;t.set(ref,v);return true})}
-async function csRun(){if(!CS.user)return;if(CS.busy){CS.again=true;return}CS.busy=true;CS.again=false;CS.err="";let retry=false;
+async function csRun(){if(!CS.user)return;if(CS.busy){CS.again=true;return}if(window.UP_GO){csKick(3000);return}CS.busy=true;CS.again=false;CS.err="";let retry=false;
 try{
 /* 1. 消した写真・工事 */
 const same=(x,e)=>x.k===e.k&&x.id===e.id;
@@ -2409,6 +2411,8 @@ if(pjT){clearTimeout(pjT);pjT=null;ps.push(DB.put("projects",PJ).catch(()=>{}))}
 const sh=RET_SH.filter(s=>!$(s).hidden);
 SS.set("pl-ret",JSON.stringify({pj:PJ&&PJ.id,y:scrollY,info:$("pjInfo").open,sh,sy:sh.map(s=>$(s).scrollTop),ed:ED&&ED.id||null}));SS.set("pl-ret-t",String(Date.now()));
 try{await Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,1500))])}catch(e){}}
+/* 新しい版への入れかえ(ds-up): 前に保存するもの・読み直さないとき(取り込み中・AI仕分け中・写真を選んでいる途中・入れ替えの途中・削除を戻せる間・クラウドへ送信中・ログイン中(10分まで)・端末に書けていないものがあるとき・新しい工種や場所の名前の書きかけ・シートや選ぶ画面を開いているとき) */
+window.RET_SAVE=retSave;window.UP_BUSY=()=>!!(BUSY||AIBUSY||SEL||SW||DEL.length||CS.busy||Date.now()-(CS.auth||0)<600e3||NG.size||!$("gnew").hidden&&$("gnewIn").value.trim()||[...RET_SH,"pk","swh"].some(s=>!$(s).hidden));
 document.addEventListener("click",e=>{
 const a=e.target.closest&&e.target.closest('a[target="_blank"]');
 if(!a||!SA()||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey)return;
@@ -2416,7 +2420,7 @@ let u;try{u=new URL(a.href,location.href)}catch(x){return}
 if(u.protocol!=="https:"||u.origin===location.origin)return;
 e.preventDefault();retSave().then(()=>{location.href=u.href})},true);
 /* 読み直されずに戻ったときは印を消す */
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;setTimeout(()=>{SS.del("pl-ret");SS.del("pl-ret-t")},1500)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;setTimeout(()=>{if(window.UP_GO)return;SS.del("pl-ret");SS.del("pl-ret-t")},1500)});
 async function retRestore(){const r=SS.get("pl-ret"),t=+SS.get("pl-ret-t")||0;SS.del("pl-ret");SS.del("pl-ret-t");
 let o=null;try{o=JSON.parse(r||"null")}catch(e){}
 if(!o||Date.now()-t>=1800e3||!PJ||o.pj!==PJ.id)return;
@@ -2438,6 +2442,56 @@ if(d.lastElementChild!==b)d.appendChild(b)}
 document.querySelectorAll(SEL).forEach(add);
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.open&&d.matches&&d.matches(SEL))add(d)},true)})();
 </script>
+<script id="ds-up">
+/* 新しい版への入れかえ(5つの現場アプリで同じ中身。2026-12-24)。
+   iPhone のホーム画面のアプリは、閉じずに戻ると前の版のまま動き続ける。戻ってきたとき(10秒以上離れたあと)と開いて4秒後に、
+   公開中の sw.js の番号を見て、この画面(window.APP_V)より新しければ、新しい版を端末にしまい終わるのを待ってから、同じ画面・同じ位置のまま読み直す。
+   読み直さないとき: 戻ってから指が触れた・文字を入れている・何か開いている・ログインや写真選びなどでアプリから外へ出て5分までに戻ったとき・
+   要望を送っている途中(window.YB_BUSY)・端末に保存できなかったとき(RET_SAVE が false)・アプリごとの作業中(window.UP_BUSY)。
+   そのときは、次に戻ってきたときに入れかわる。同じ番号で読み直すのは1回だけ。
+   アプリごとに決めるもの: APP_V(版。sw.js の CACHE と同じ)・RET_SAVE(今の内容を保存し、今の画面と位置を残す。保存できなければ false)・UP_BUSY(作業中なら true) */
+(function(){
+var N=function(s){var m=/-(\d+)$/.exec(s||"");return m?+m[1]:0},cur=N(window.APP_V),nv=0,ok=false,busy=0,vis=Date.now(),hid=0,tap=0,tch=0,ext=false,pick=false;
+if(!cur||!window.fetch||!window.Promise||!("serviceWorker" in navigator)||!/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))return;
+var KEY="app-up-"+window.APP_V.replace(/-\d+$/,"");
+function done(){try{return sessionStorage.getItem(KEY)===String(nv)}catch(e){return true}}
+function shown(e){return e.getClientRects().length>0}
+/* 読み直しても困らないときだけ true */
+function free(){
+if(document.hidden||tch>=vis||pick||window.YB_BUSY)return false;
+if(document.querySelector("dialog[open]")||Array.prototype.some.call(document.querySelectorAll('[aria-modal="true"]'),shown))return false;
+var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|radio|button)$/.test(a.type))return false;
+try{if(window.UP_BUSY&&window.UP_BUSY())return false}catch(e){return false}
+return true}
+function clr(){window.UP_GO=false;
+try{sessionStorage.removeItem(KEY);["vd-ret","cs-ret","kk-ret","pl-ret","kigu-ret"].forEach(function(k){sessionStorage.removeItem(k);sessionStorage.removeItem(k+"-t")})}catch(e){}}
+/* 読み直しを始めたあと、新しい画面が出る前(電波が弱いと数秒)に指が触れた・打ったら取りやめる */
+function off(){if(window.UP_GO){window.stop();clr()}}
+function go(){if(window.UP_GO||!ok||nv<=cur||done()||!free())return;
+window.UP_GO=true;
+new Promise(function(r){r(window.RET_SAVE&&window.RET_SAVE())}).then(function(v){
+/* 保存できなかった・保存している間に指が触れた・隠れた・作業が始まったときはやめる */
+if(v===false||!free()){clr();return}
+sessionStorage.setItem(KEY,String(nv));location.reload();
+["touchstart","mousedown","keydown"].forEach(function(t){addEventListener(t,off,true)})}).catch(clr)}
+/* 新しい版を端末にしまい終わるまで待ち、公開中の画面の版が本当に新しいかも見る(番号だけ先に上がっていて、何度も読み直すのを防ぐ) */
+function ready(){return navigator.serviceWorker.getRegistration().then(function(r){if(!r)return true;
+return r.update().then(function(){var w=r.installing||r.waiting;if(!w)return true;
+return new Promise(function(res){var f=function(){if(w.state==="activated")res(true);else if(w.state==="redundant")res(false)};w.addEventListener("statechange",f);f()})})}).then(function(y){
+return y?fetch("./index.html",{cache:"no-cache"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/APP_V="[a-z-]+-(\d+)"/.exec(t);return !!m&&+m[1]>cur}):false})}
+function check(){var T=Date.now();if(busy&&T-busy<60000)return;busy=T; /* 返事が来ないままになっても、1分たてばまた確かめる */
+fetch("sw.js",{cache:"no-cache"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=/const CACHE = "[a-z-]+-(\d+)"/.exec(t),n=m?+m[1]:0;if(n<=cur)return;if(ok&&n===nv){go();return}
+nv=n;ok=false;return ready().then(function(y){ok=y;go()})}).catch(function(){}).then(function(){if(busy===T)busy=0})}
+["touchstart","mousedown","keydown","wheel"].forEach(function(t){addEventListener(t,function(){tch=Date.now()},{capture:true,passive:true})});
+/* 写真・ファイルを選んでいる間は読み直さない(選び終わるか、ほかの所を押すまで) */
+addEventListener("click",function(e){var t=e.target;if(t&&t.tagName==="INPUT"&&t.type==="file")pick=true;else if(e.isTrusted)pick=false;tap=Date.now()},true);
+["change","cancel"].forEach(function(t){addEventListener(t,function(e){if(e.target&&e.target.type==="file")pick=false},true)});
+/* 押してすぐ(5秒以内)隠れたのは、ログインの窓・共有・外のページなど。5分までに戻ったときは続きがあるので読み直さない */
+document.addEventListener("visibilitychange",function(){var n=Date.now();if(document.hidden){hid=n;ext=n-tap<5000;return}vis=n;if(n-hid<10000||(ext&&n-hid<300000))return;
+/* 新しい版を端末にしまうしくみ(sw.js)が動いていない端末は、つながると確かめたあと(check の中)だけ */
+if(navigator.serviceWorker.controller)go();check()});
+addEventListener("load",function(){setTimeout(check,4000)})})();
+</script>
 <script>window.YB_APP='施工写真台帳'</script>
 <script id="ds-yb">
 /* 開発者への要望(5つのアプリで同じ中身。アプリ名は前の行の window.YB_APP)
@@ -2455,7 +2509,7 @@ var MAXI=3,IMGW=1600,IMGB=900000,imgs=[];
 if(!YB_URL||!window.fetch||!document.body)return;
 var ver='',verP=null,busy=false,flushing=false,dlg=null,toastT=0;
 function ls(k,v){try{if(v===undefined){var s=localStorage.getItem(k);return s?JSON.parse(s):null}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-function getVer(){if(ver)return Promise.resolve(ver);if(verP)return verP;
+function getVer(){if(!ver&&window.APP_V)ver=String(window.APP_V);if(ver)return Promise.resolve(ver);if(verP)return verP;
  verP=new Promise(function(ok){var done=false,t=setTimeout(function(){done=true;ok('')},3000);
   fetch('sw.js',{cache:'no-cache'}).then(function(r){return r.ok?r.text():''}).then(function(s){var m=/CACHE\s*=\s*["']([^"']{1,40})["']/.exec(s||'');if(m)ver=m[1]}).catch(function(){}).then(function(){clearTimeout(t);if(!done){done=true;ok(ver)}verP=null})});
  return verP}
@@ -2488,8 +2542,8 @@ function qAdd(it){var q=qGet();
 function qDel(id){ls(KQ,qGet().filter(function(x){return x.id!==id}))}
 /* たまった分を順に送る(同じサイトのほかのタブ・アプリと重ならないように Web Locks があれば使う) */
 function flush(){
- if(flushing||navigator.onLine===false||!qGet().length)return Promise.resolve();
- flushing=true;
+ if(flushing||window.UP_GO||navigator.onLine===false||!qGet().length)return Promise.resolve();
+ flushing=true;window.YB_BUSY=(window.YB_BUSY||0)+1; /* 送っている途中は新しい版に入れかえない(ds-up) */
  var run=function(){var q=qGet(),i=0;
   function next(){if(i>=q.length||navigator.onLine===false)return Promise.resolve();
    var it=q[i++];if(!qGet().some(function(x){return x.id===it.id}))return next();
@@ -2501,7 +2555,7 @@ function flush(){
     /* limit・fail(電波なし)はあとで */})}
   return next()};
  var p=(navigator.locks&&navigator.locks.request)?navigator.locks.request('yb-flush',{ifAvailable:true},function(l){return l?run():null}):run();
- return Promise.resolve(p).catch(function(){}).then(function(){flushing=false})}
+ return Promise.resolve(p).catch(function(){}).then(function(){flushing=false;window.YB_BUSY--})}
 function toast(t){var el=document.querySelector('.yb-toast');if(!el){el=document.createElement('div');el.className='yb-toast';el.setAttribute('role','status');document.body.appendChild(el)}
  el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},3600)}
 function $(c){return dlg.querySelector(c)}
@@ -2570,8 +2624,8 @@ function send(){
  var h=hash(it.app+'\n'+msg+'\n'+imgs.map(function(x){return x.d.length}).join(','));
  if(last&&last.h===h&&now-last.t<600000){done('送信しました。ありがとうございました。');return}
  if(qHas(it.app,msg)){done('この要望は送信待ちです。通信が回復したら自動で送信します。');flush();return}
- busy=true;var b=$('.yb-send');b.disabled=true;b.textContent='送信中…';m.textContent='';
- function fin(){busy=false;b.disabled=false;b.textContent='送信'}
+ busy=true;window.YB_BUSY=(window.YB_BUSY||0)+1;var b=$('.yb-send');b.disabled=true;b.textContent='送信中…';m.textContent='';
+ function fin(){busy=false;window.YB_BUSY--;b.disabled=false;b.textContent='送信'}
  getVer().then(function(v){it.ver=v||'';
   if(navigator.onLine===false)return 'fail';
   return post(it)}).then(function(r){fin();
