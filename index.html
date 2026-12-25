@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>施工写真台帳</title>
-<script>window.APP_V="photo-ledger-71";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
+<script>window.APP_V="photo-ledger-72";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
 <meta name="description" content="工事写真を取り込み、AI(Gemini)が工種・内容・黒板の文字を入力。工種ごと・工程順に並べて、施工写真台帳をPDFとExcelで出力します。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=2" type="image/png">
@@ -1052,6 +1052,8 @@ D.addEventListener("click",function(e){var i=e.target.closest(".wsi"),n;if(e.tar
 if(e.target.closest(".wsf .btn")){done();return}if(!i)return;
 n=Array.prototype.indexOf.call(L.children,i);if(n===at()&&Math.abs(L.scrollTop-n*H)<2)done();else go(n)});
 D.addEventListener("close",function(){clearTimeout(t);S=null});
+/* 外付けキーボードの Esc はホイールだけを閉じる(後ろの「工法一覧」などが先に閉じていた) */
+D.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();D.close()}});
 function later(ms){clearTimeout(t);t=setTimeout(function(){if(!tch&&S&&Math.abs(L.scrollTop-at()*H)>1)go(at())},ms)}
 L.addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;look()});later(150)},{passive:true});
 L.addEventListener("scrollend",function(){later(0)});
