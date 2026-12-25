@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>施工写真台帳</title>
-<script>window.APP_V="photo-ledger-70";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
+<script>window.APP_V="photo-ledger-71";/* この画面の版。sw.js の CACHE と同じ番号(tools/bump.py が両方を1つ上げる) */</script>
 <meta name="description" content="工事写真を取り込み、AI(Gemini)が工種・内容・黒板の文字を入力。工種ごと・工程順に並べて、施工写真台帳をPDFとExcelで出力します。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=2" type="image/png">
@@ -715,7 +715,8 @@ label.chip{max-width:none;height:auto;min-height:2.75rem;padding:4px 0;backgroun
 .swhs{position:relative;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:126px 0;box-sizing:border-box;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none;touch-action:pan-y}
 .swhs::-webkit-scrollbar{display:none}
 .swhw:has(.swhs:focus-visible) .swhm{box-shadow:inset 0 0 0 2px var(--acc)}
-.swhi{height:42px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;font-size:16px;color:var(--sub);white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none}
+/* 現場(工事)の切り替え: 名前は左、更新日時などは右にそろえる */
+.swhi{height:42px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;font-size:16px;color:var(--sub);white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none}
 .swhi span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .swhi span.sm{font-size:.86em}
 .swhi small{flex:none;font-size:12px;color:var(--sub);font-weight:400}
@@ -747,10 +748,10 @@ dialog.wsd::backdrop{background:rgba(0,0,0,.35)}
 .wsl{position:relative;box-sizing:border-box;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--wh)/2 - 21px) 0;scrollbar-width:none;outline:none;touch-action:pan-y}
 .wsl::-webkit-scrollbar{display:none}
 .wsw:has(.wsl:focus-visible) .wsm{box-shadow:inset 0 0 0 2px var(--acc)}
-.wsi{box-sizing:border-box;height:42px;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:1.05rem;line-height:1.2;color:var(--sub);white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
+.wsi{box-sizing:border-box;height:42px;display:flex;align-items:center;/* 左の線をそろえ、かたまりごと真ん中に置く(--bw=いちばん長い名前の幅) */justify-content:flex-start;padding:0 8px 0 max(8px,calc((100% - var(--bw,0px))/2));font-size:1.05rem;line-height:1.2;color:var(--sub);white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
 .wsi span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .wsi.on{font-size:1.16rem;font-weight:800;color:var(--acc)}
-.wsi.s1{font-size:.92rem}.wsi.s2{font-size:.8rem;line-height:1.25}.wsi.s2 span{white-space:normal;text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.wsi.s1{font-size:.92rem}.wsi.s2{font-size:.8rem;line-height:1.25}.wsi.s2 span{white-space:normal;text-align:left;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .wsf{padding:10px 14px 14px}.wsf .btn{width:100%;min-height:3rem;font-size:1rem}
 @media (max-height:480px){dialog.wsd{padding:8px;--wh:max(126px,min(210px,100dvh - 150px))}.wsh{padding-block:2px 0}.wsw{margin-top:0}.wsf{padding-block:8px}}
 </style>
@@ -1067,8 +1068,9 @@ function open(s){if(!D)make();if(D.open)return;S=s;O=Array.prototype.filter.call
 D.querySelector("#wsT").textContent=name(s);L.setAttribute("aria-label",name(s));L.textContent="";cur=-1;
 O.forEach(function(o){var d=document.createElement("div"),n=document.createElement("span");d.className="wsi";d.setAttribute("role","option");d.setAttribute("aria-selected","false");n.textContent=cl(o.textContent);d.appendChild(n);L.appendChild(d)});
 D.showModal();
-/* 長い名前は字を小さく、それでも入らなければ2行 */
-Array.prototype.forEach.call(L.children,function(d){d.classList.add("on");var n=d.firstChild;if(n.scrollWidth>n.clientWidth+1){d.classList.add("s1");if(n.scrollWidth>n.clientWidth+1)d.classList.replace("s1","s2")}d.classList.remove("on")});
+/* 長い名前は字を小さく、それでも入らなければ2行。いちばん長い名前の幅で、左の線を決める */
+var bw=0;L.style.removeProperty("--bw");
+Array.prototype.forEach.call(L.children,function(d){d.classList.add("on");var n=d.firstChild;if(n.scrollWidth>n.clientWidth+1){d.classList.add("s1");if(n.scrollWidth>n.clientWidth+1)d.classList.replace("s1","s2")}bw=Math.max(bw,n.offsetWidth+1);d.classList.remove("on")});L.style.setProperty("--bw",bw+"px");
 L.scrollTop=Math.max(0,O.indexOf(s.options[s.selectedIndex]))*H;look();L.closest(".wsp").focus({preventScroll:true})}
 document.addEventListener("click",function(e){var s=hit(e),a,x;if(!s)return;e.preventDefault();
 /* 文字を入れている途中なら、先に確定する(閉じたあとにキーボードが出ないように)。描き直されたら、同じ場所のものを探し直す */
